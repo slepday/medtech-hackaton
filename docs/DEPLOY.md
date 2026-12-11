@@ -1,0 +1,69 @@
+# Публикация для проверки жюри
+
+Нужны две вещи: публичный BFF и запущенный Expo-туннель.
+
+## 1. BFF на Render (рекомендуется)
+
+1. Зарегистрироваться на [render.com](https://render.com) через GitHub.
+2. **New → Blueprint** → выбрать репозиторий `slepday/medtech-hackaton`.
+3. Render прочитает `render.yaml` и создаст сервис `mydoc-bff` из `server/Dockerfile`.
+4. В переменных окружения указать:
+   - `MYDOC_TOKEN` — токен подписчика MyDoc (значение из `server/.env`);
+   - остальное уже задано в `render.yaml`.
+5. Дождаться деплоя и открыть:
+   ```
+   https://<имя-сервиса>.onrender.com/health
+   ```
+   Должно вернуться `{"ok":true,"demoMode":false}`.
+
+Бесплатный тариф Render засыпает после простоя. Перед модерацией откройте `/health`,
+чтобы сервис проснулся, и держите вкладку с периодическим обновлением.
+
+## 2. Приложение на телефонах
+
+1. В `mobile/.env`:
+   ```
+   EXPO_PUBLIC_API_URL=https://<имя-сервиса>.onrender.com
+   ```
+2. Запустить туннель Expo:
+   ```powershell
+   npm run mobile:tunnel
+   ```
+3. Появится ссылка `exp://…` и QR:
+   - iPhone: камера → открыть в Expo Go;
+   - Android: Expo Go → Scan QR.
+
+Ссылка `exp://…` действует, пока запущен Metro и туннель. Её нужно указать в итоговой
+форме и не закрывать терминал до конца модерации.
+
+## 3. APK для Android
+
+```powershell
+cd mobile
+npx eas-cli login
+npx eas-cli build -p android --profile preview
+```
+
+Сборка появится на https://expo.dev/accounts/pawsss/projects/mydoc/builds.
+После установки APK приложение берёт адрес BFF из `EXPO_PUBLIC_API_URL`, зашитого
+на момент сборки. Если адрес изменился — пересоберите.
+
+## 4. Быстрый туннель без Render
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts/tunnel.ps1
+```
+
+Скрипт поднимает `cloudflared` и прописывает адрес в `mobile/.env`. В некоторых сетях
+DNS для `*.trycloudflare.com` не резолвится — тогда используйте Render.
+
+## 5. Чек-лист перед формой
+
+- [ ] `/health` публичного BFF отвечает `ok`
+- [ ] вход пациента работает с телефона по мобильной сети (не Wi-Fi)
+- [ ] вход врача работает
+- [ ] запись создаётся и видна в «Мои записи»
+- [ ] протокол открывается и сохраняется
+- [ ] ссылка `exp://…` открывается на чужом iPhone
+- [ ] APK устанавливается на Android
+- [ ] в репозитории нет `.env` и токена

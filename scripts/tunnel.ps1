@@ -32,6 +32,7 @@ for ($i = 0; $i -lt 30; $i++) {
 
 if (-not $url) {
     Write-Host "Не удалось получить адрес туннеля. Откройте лог: $log"
+    Write-Host "В некоторых сетях *.trycloudflare.com не резолвится — используйте Render: docs/DEPLOY.md"
     exit 1
 }
 
