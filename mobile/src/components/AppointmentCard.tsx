@@ -20,8 +20,14 @@ export function AppointmentCard({
     mode === "doctor"
       ? appointment.patient_name || `Пациент #${appointment.patient_id}`
       : appointment.service_names.join(", ") || "Приём";
+  const minutes =
+    Number(appointment.time_to.slice(0, 2)) * 60 +
+    Number(appointment.time_to.slice(3, 5)) -
+    (Number(appointment.time_from.slice(0, 2)) * 60 + Number(appointment.time_from.slice(3, 5)));
   const subtitle =
-    mode === "doctor" ? appointment.service_names.join(", ") : [appointment.master_name, clinicName].filter(Boolean).join(" · ");
+    mode === "doctor"
+      ? `${appointment.service_names.join(", ")}${minutes > 0 ? ` · ${minutes} мин` : ""}`
+      : [appointment.master_name, clinicName].filter(Boolean).join(" · ");
 
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.row, pressed && { opacity: 0.6 }]}>

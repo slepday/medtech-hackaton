@@ -25,6 +25,7 @@ export default function MenuScreen() {
     { title: "Бонусы и платежи", href: "/(patient)/(tabs)/profile" },
     { title: "О клинике", href: "/about" },
     { title: "Профиль", href: "/(patient)/(tabs)/profile" },
+    { title: "О приложении", href: "/about-app" },
   ];
 
   const doctorItems = [
@@ -33,6 +34,7 @@ export default function MenuScreen() {
     { title: "Уведомления", href: "/notifications" },
     { title: "О клинике", href: "/about" },
     { title: "Профиль врача", href: "/doctor/(tabs)/profile" },
+    { title: "О приложении", href: "/about-app" },
   ];
 
   const items = isDoctor ? doctorItems : patientItems;

@@ -94,6 +94,9 @@ export default function PatientHome() {
               <T variant="small" tone="muted" style={{ marginTop: space(1) }}>
                 {next.master_name} · {clinics.find((c) => c.id === next.branch_id)?.name}
               </T>
+              <T variant="caption" tone="muted" style={{ marginTop: 2 }}>
+                {clinics.find((c) => c.id === next.branch_id)?.address}
+              </T>
             </View>
             <Badge label={next.status_label} tone={next.tone} />
           </Row>
