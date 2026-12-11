@@ -1,23 +1,41 @@
 import { useMemo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Bell, CalendarCheck, FileCheck2 } from "lucide-react-native";
-import { useClinics, useMyAppointments, useVisits } from "@/lib/hooks";
+import { Bell, CalendarCheck, FileCheck2, Stethoscope } from "lucide-react-native";
+import { useClinics, useDoctorSchedule, useMyAppointments, useVisits } from "@/lib/hooks";
+import { useSession } from "@/lib/session";
 import { dayLabel, formatDate, todayISO } from "@/lib/format";
 import { Card, EmptyState, LoadingView, Row, Screen, T } from "@/components/ui";
 import { colors, radius, space } from "@/theme";
 
 export default function NotificationsScreen() {
   const router = useRouter();
+  const role = useSession((s) => s.role);
+  const branchId = useSession((s) => s.activeBranchId);
+  const isDoctor = role === "doctor";
+
   const appointmentsQuery = useMyAppointments();
   const visitsQuery = useVisits();
   const clinicsQuery = useClinics();
+  const scheduleQuery = useDoctorSchedule(isDoctor ? branchId : null, todayISO());
 
   const clinics = clinicsQuery.data?.clinics || [];
-  const visits = visitsQuery.data?.visits || [];
-  const appointments = appointmentsQuery.data?.appointments || [];
+  const visits = isDoctor ? [] : visitsQuery.data?.visits || [];
+  const appointments = isDoctor ? [] : appointmentsQuery.data?.appointments || [];
+  const schedule = isDoctor ? scheduleQuery.data?.appointments || [] : [];
 
   const items = useMemo(() => {
+    if (isDoctor) {
+      return schedule.map((a, index) => ({
+        id: `d-${a.id}`,
+        kind: "appointment" as const,
+        title: `Приём в ${a.time_from}`,
+        body: `${a.patient_name || "Пациент"} · ${a.service_names.join(", ")}`,
+        order: index,
+        date: a.day,
+        icon: Stethoscope,
+      }));
+    }
     const today = todayISO();
     const reminders = appointments
       .filter((a) => a.day >= today && a.status !== "cancelled" && a.status !== "no_show")
@@ -29,6 +47,7 @@ export default function NotificationsScreen() {
         body: `${clinics.find((c) => c.id === a.branch_id)?.name || "Клиника"} · ${a.service_names.join(", ")} · ${dayLabel(a.day)}, ${a.time_from}`,
         order: index,
         date: a.day,
+        icon: CalendarCheck,
       }));
     const results = visits.slice(0, 3).map((v, index) => ({
       id: `v-${v.id}`,
@@ -37,9 +56,12 @@ export default function NotificationsScreen() {
       body: `${v.title}. Открыть в разделе «Документы».`,
       order: 100 + index,
       date: v.date,
+      icon: FileCheck2,
     }));
     return [...reminders, ...results];
-  }, [appointments, visits, clinics]);
+  }, [appointments, visits, clinics, isDoctor, schedule]);
+
+  const loading = isDoctor ? scheduleQuery.isLoading : appointmentsQuery.isLoading || visitsQuery.isLoading;
 
   return (
     <Screen>
@@ -51,10 +73,10 @@ export default function NotificationsScreen() {
       </Row>
 
       <View style={{ gap: space(3), marginTop: space(5) }}>
-        {appointmentsQuery.isLoading || visitsQuery.isLoading ? <LoadingView /> : null}
+        {loading ? <LoadingView /> : null}
 
         {items.map((item) => {
-          const Icon = item.kind === "appointment" ? CalendarCheck : FileCheck2;
+          const Icon = item.icon;
           return (
             <Card key={item.id}>
               <Row gap={3} align="flex-start">
@@ -71,7 +93,7 @@ export default function NotificationsScreen() {
           );
         })}
 
-        {!appointmentsQuery.isLoading && items.length === 0 ? (
+        {!loading && items.length === 0 ? (
           <Card>
             <EmptyState icon={Bell} title="Уведомлений нет" description="Здесь появятся напоминания о приёмах и готовые протоколы." />
           </Card>
