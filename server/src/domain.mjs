@@ -116,9 +116,38 @@ export async function slotsFor({ branchId, staffId, serviceIds, date }) {
       },
       ttl: ttl.slots,
     });
+
+    // API отдаёт свободные окна (from–to), а не готовые слоты.
+    // Разбиваем окно на получасовые старты с учётом длительности услуги.
+    const windows = data?.slots || [];
+    let duration = 1800;
+    try {
+      const { services } = await servicesFor(branchId);
+      duration = Math.max(
+        ...serviceIds.map((id) => services.find((s) => s.id === Number(id))?.duration || 1800),
+        1800,
+      );
+    } catch {
+      /* оставляем 30 минут */
+    }
+    const step = 30 * 60;
+    const slots = [];
+    for (const window of windows) {
+      for (let start = Number(window.from); start + duration <= Number(window.to); start += step) {
+        slots.push({
+          from: start,
+          to: start + duration,
+          from_time: timeFromSeconds(start),
+          to_time: timeFromSeconds(start + duration),
+        });
+        if (slots.length >= 30) break;
+      }
+      if (slots.length >= 30) break;
+    }
+
     return {
       date: data?.date || date || null,
-      slots: data?.slots || [],
+      slots,
       available_dates: data?.available_dates || [],
     };
   }
@@ -281,6 +310,29 @@ export async function cancelAppointment({ id, branchId, reason }) {
   if (reason) qs.set("comment", reason);
   const suffix = qs.toString() ? `?${qs}` : "";
   return mydoc(`/appointments/${id}${suffix}`, { method: "DELETE" });
+}
+
+export async function rescheduleAppointment({ id, day, timeFrom, masterId, serviceIds }) {
+  if (isDemoMode()) {
+    const duration = Math.max(
+      ...serviceIds.map((sid) => demo.services.find((s) => s.id === Number(sid))?.duration || 1800),
+      1800,
+    );
+    const [h, m] = timeFrom.split(":").map(Number);
+    const endMin = h * 60 + m + duration / 60;
+    const timeTo = `${String(Math.floor(endMin / 60)).padStart(2, "0")}:${String(endMin % 60).padStart(2, "0")}`;
+    store.moveDemoAppointment(Number(id), { day, timeFrom, timeTo, masterId, serviceIds });
+    return { id, day, time_from: timeFrom, time_to: timeTo, master_id: masterId };
+  }
+  return mydoc(`/appointments/${id}`, {
+    method: "PATCH",
+    body: {
+      day,
+      time_from: timeFrom,
+      master_id: Number(masterId),
+      service_ids: serviceIds.join(","),
+    },
+  });
 }
 
 let cachedCountryId = null;

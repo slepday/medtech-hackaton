@@ -406,3 +406,9 @@ export function findDemoAppointment({ branchId, patientId, masterId, day, timeFr
 export function setDemoAppointmentStatus(id, status) {
   db.prepare("UPDATE demo_appointments SET status = ? WHERE id = ?").run(status, id);
 }
+
+export function moveDemoAppointment(id, { day, timeFrom, timeTo, masterId, serviceIds }) {
+  db.prepare(
+    "UPDATE demo_appointments SET day = ?, time_from = ?, time_to = ?, master_id = ?, service_ids = ? WHERE id = ?",
+  ).run(day, timeFrom, timeTo, masterId, JSON.stringify(serviceIds), id);
+}

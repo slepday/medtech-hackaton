@@ -6,7 +6,10 @@ import * as store from "./db.mjs";
 import * as domain from "./domain.mjs";
 
 const app = Fastify({ logger: { level: process.env.LOG_LEVEL || "info" } });
-await app.register(cors, { origin: true });
+await app.register(cors, {
+  origin: true,
+  methods: ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+});
 
 class HttpError extends Error {
   constructor(status, message, code = "bad_request") {
@@ -211,6 +214,23 @@ app.delete("/api/patient/appointments/:id", async (request) => {
       id: Number(request.params.id),
       branchId: request.query.branchId ? Number(request.query.branchId) : undefined,
       reason: request.query.reason,
+    }),
+  };
+});
+
+app.patch("/api/patient/appointments/:id", async (request) => {
+  requireRole(request, "patient");
+  const { day, timeFrom, masterId, serviceIds } = request.body || {};
+  if (!day || !timeFrom || !masterId || !serviceIds?.length) {
+    throw new HttpError(400, "Не хватает параметров переноса");
+  }
+  return {
+    appointment: await domain.rescheduleAppointment({
+      id: Number(request.params.id),
+      day,
+      timeFrom,
+      masterId: Number(masterId),
+      serviceIds: serviceIds.map(Number),
     }),
   };
 });

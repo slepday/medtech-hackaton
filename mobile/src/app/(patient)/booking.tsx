@@ -6,6 +6,7 @@ import { ArrowRight, Check, ChevronLeft, Clock, Star } from "lucide-react-native
 import { useSession } from "@/lib/session";
 import { useClinics, useCreateAppointment, useServices, useSlots, useStaff } from "@/lib/hooks";
 import { dayLabel, durationLabel, formatDate, money, weekday } from "@/lib/format";
+import { preparationFor } from "@/lib/preparation";
 import { Avatar, Badge, Button, Chip, EmptyState, ErrorView, LoadingView, Notice, Row, T } from "@/components/ui";
 import { colors, font, radius, space } from "@/theme";
 
@@ -266,6 +267,21 @@ export default function BookingScreen() {
               <SummaryRow label="Стоимость" value={money(service?.cost || 0)} strong />
             </View>
 
+            {(() => {
+              const prep = preparationFor(service ? [service.name] : []);
+              if (!prep) return null;
+              return (
+                <View style={styles.prep}>
+                  <T variant="h3" style={{ fontSize: 15 }}>{prep.title}</T>
+                  {prep.items.map((line, i) => (
+                    <T key={i} variant="caption" tone="muted" style={{ marginTop: space(1.5), lineHeight: 17 }}>
+                      • {line}
+                    </T>
+                  ))}
+                </View>
+              );
+            })()}
+
             <View style={{ marginTop: space(4) }}>
               <Notice text="Оплата на приёме. Онлайн-оплата WebKassa/Kaspi не подключена: нужен мерчант-доступ клиники." tone="sky" />
             </View>
@@ -363,6 +379,14 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
+  },
+  prep: {
+    marginTop: space(4),
+    padding: space(4),
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
   },
   summary: {
     marginTop: space(5),

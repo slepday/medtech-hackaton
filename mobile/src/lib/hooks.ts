@@ -92,6 +92,26 @@ export function useCancelAppointment() {
   });
 }
 
+export function useRescheduleAppointment() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id: number; day: string; timeFrom: string; masterId: number; serviceIds: number[] }) =>
+      api<{ appointment: unknown }>(`/api/patient/appointments/${input.id}`, {
+        method: "PATCH",
+        body: {
+          day: input.day,
+          timeFrom: input.timeFrom,
+          masterId: input.masterId,
+          serviceIds: input.serviceIds,
+        },
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["appointments"] });
+      void qc.invalidateQueries({ queryKey: ["slots"] });
+    },
+  });
+}
+
 export function useRecords(branchId?: number | null, type?: string) {
   return useQuery({
     queryKey: ["records", branchId, type],

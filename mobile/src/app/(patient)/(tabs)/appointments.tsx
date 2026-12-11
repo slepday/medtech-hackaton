@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { CalendarPlus } from "lucide-react-native";
 import { useCancelAppointment, useClinics, useMyAppointments } from "@/lib/hooks";
 import { dayLabel, money, todayISO } from "@/lib/format";
+import { preparationFor } from "@/lib/preparation";
 import { AppointmentCard } from "@/components/AppointmentCard";
 import { Badge, Button, Card, EmptyState, ErrorView, LoadingView, Row, Screen, Segmented, T } from "@/components/ui";
 import { colors, radius, space } from "@/theme";
@@ -99,15 +100,57 @@ export default function AppointmentsScreen() {
                   <DetailRow label="Услуги" value={item.service_names.join(", ")} />
                   <DetailRow label="Стоимость" value={money(item.total_cost)} />
                   {item.comment ? <DetailRow label="Комментарий" value={item.comment} /> : null}
+
+                  {(() => {
+                    const prep = preparationFor(item.service_names);
+                    if (!prep) return null;
+                    return (
+                      <View style={styles.prep}>
+                        <T variant="small" style={{ fontFamily: "Manrope_700Bold" }}>{prep.title}</T>
+                        {prep.items.map((line, i) => (
+                          <T key={i} variant="caption" tone="muted" style={{ marginTop: space(1.5), lineHeight: 17 }}>
+                            • {line}
+                          </T>
+                        ))}
+                        {prep.note ? (
+                          <T variant="caption" tone="muted" style={{ marginTop: space(2), lineHeight: 16 }}>
+                            {prep.note}
+                          </T>
+                        ) : null}
+                      </View>
+                    );
+                  })()}
+
                   <Row gap={2} style={{ marginTop: space(4) }}>
                     {tab === "upcoming" ? (
-                      <Button
-                        title="Отменить запись"
-                        variant="danger"
-                        compact
-                        onPress={() => cancel(item.id, item.branch_id)}
-                        style={{ flex: 1 }}
-                      />
+                      <>
+                        <Button
+                          title="Перенести"
+                          variant="secondary"
+                          compact
+                          onPress={() =>
+                            router.push({
+                              pathname: "/(patient)/reschedule/[id]",
+                              params: {
+                                id: String(item.id),
+                                branchId: String(item.branch_id),
+                                masterId: String(item.master_id),
+                                serviceIds: item.service_ids.join(","),
+                                serviceName: item.service_names.join(", "),
+                                current: `${dayLabel(item.day)}, ${item.time_from}`,
+                              },
+                            })
+                          }
+                          style={{ flex: 1 }}
+                        />
+                        <Button
+                          title="Отменить"
+                          variant="danger"
+                          compact
+                          onPress={() => cancel(item.id, item.branch_id)}
+                          style={{ flex: 1 }}
+                        />
+                      </>
                     ) : (
                       <Button
                         title="Документы по приёму"
@@ -170,5 +213,13 @@ const styles = StyleSheet.create({
     padding: space(4),
     borderRadius: radius.lg,
     backgroundColor: colors.surfaceWarm,
+  },
+  prep: {
+    marginTop: space(4),
+    padding: space(3.5),
+    borderRadius: radius.md,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
   },
 });
