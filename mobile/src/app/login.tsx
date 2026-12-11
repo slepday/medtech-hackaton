@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Alert,
   Image,
@@ -49,6 +49,27 @@ export default function LoginScreen() {
   const [serverValue, setServerValue] = useState("");
   const [serverError, setServerError] = useState<string | null>(null);
   const [serverSaving, setServerSaving] = useState(false);
+  const [serverOk, setServerOk] = useState<boolean | null>(null);
+  const [serverPing, setServerPing] = useState(0);
+
+  useEffect(() => {
+    let alive = true;
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 5000);
+    fetch(`${getApiBaseUrl()}/health`, { signal: controller.signal })
+      .then((res) => {
+        if (alive) setServerOk(res.ok);
+      })
+      .catch(() => {
+        if (alive) setServerOk(false);
+      })
+      .finally(() => clearTimeout(timer));
+    return () => {
+      alive = false;
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [serverPing]);
 
   function openServer() {
     setServerValue(getApiBaseUrl());
@@ -72,6 +93,7 @@ export default function LoginScreen() {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       await saveApiBaseUrl(url);
       setServerOpen(false);
+      setServerPing((v) => v + 1);
       if (Platform.OS !== "web") Alert.alert("Готово", "Адрес сервера сохранён. Войдите снова.");
     } catch (e: any) {
       setServerError(`Сервер не отвечает: ${e.message || "ошибка сети"}`);
@@ -132,6 +154,15 @@ export default function LoginScreen() {
                 setCodeSent(false);
               }}
             />
+
+            {serverOk === false ? (
+              <View style={{ marginBottom: space(4) }}>
+                <Notice text={`Сервер недоступен: ${getApiBaseUrl().replace(/^https?:\/\//, "")}`} tone="danger" />
+                <Pressable onPress={openServer} style={{ marginTop: space(2) }}>
+                  <T variant="caption" tone="primary">Указать другой адрес сервера</T>
+                </Pressable>
+              </View>
+            ) : null}
 
             <View style={{ marginTop: space(6) }}>
               <T variant="small" tone="soft" style={{ marginBottom: space(2) }}>

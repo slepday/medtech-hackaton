@@ -26,7 +26,7 @@ type Options = {
 };
 
 export async function api<T>(path: string, options: Options = {}): Promise<T> {
-  const { method = "GET", body, query, timeoutMs = 30000 } = options;
+  const { method = "GET", body, query, timeoutMs = 12000 } = options;
   const base = getApiBaseUrl();
 
   let url = base + path;
