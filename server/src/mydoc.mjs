@@ -113,13 +113,13 @@ export async function mydoc(path, { method = "GET", query, body, ttl = 0, timeou
 }
 
 export const ttl = {
-  branches: 300,
-  services: 120,
-  staff: 180,
+  branches: 900,
+  services: 600,
+  staff: 600,
   slots: 20,
-  patients: 60,
-  journal: 30,
-  seeing: 60,
+  patients: 120,
+  journal: 60,
+  seeing: 300,
 };
 
 export async function getBranches() {

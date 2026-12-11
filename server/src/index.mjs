@@ -393,4 +393,20 @@ app.post("/api/admin/clear-cache", async () => {
 
 app.listen({ port: config.port, host: config.host }).then(() => {
   app.log.info(`MyDoc BFF: http://localhost:${config.port} (${isDemoMode() ? "DEMO" : "LIVE"})`);
+
+  // прогрев кэша: первый экран открывается без ожидания очереди MyDoc
+  if (!isDemoMode()) {
+    setTimeout(async () => {
+      try {
+        const branches = await domain.clinicsFor({ branchIds: [] });
+        for (const branch of branches) {
+          await domain.servicesFor(branch.id);
+          await domain.staffFor(branch.id, []);
+        }
+        app.log.info("MyDoc cache warmed");
+      } catch (error) {
+        app.log.warn({ msg: error.message }, "warmup skipped");
+      }
+    }, 800);
+  }
 });
