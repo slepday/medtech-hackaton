@@ -6,13 +6,14 @@ import { useCancelAppointment, useClinics, useMyAppointments } from "@/lib/hooks
 import { dayLabel, money, todayISO } from "@/lib/format";
 import { preparationFor } from "@/lib/preparation";
 import { AppointmentCard } from "@/components/AppointmentCard";
-import { Badge, Button, Card, EmptyState, ErrorView, LoadingView, Row, Screen, Segmented, T } from "@/components/ui";
+import { Badge, Button, Card, Chip, EmptyState, ErrorView, LoadingView, Row, Screen, Segmented, T } from "@/components/ui";
 import { colors, radius, space } from "@/theme";
 
 export default function AppointmentsScreen() {
   const router = useRouter();
   const [tab, setTab] = useState<"upcoming" | "past">("upcoming");
   const [openId, setOpenId] = useState<number | null>(null);
+  const [branchFilter, setBranchFilter] = useState<number | null>(null);
 
   const clinicsQuery = useClinics();
   const query = useMyAppointments();
@@ -37,7 +38,9 @@ export default function AppointmentsScreen() {
     return { upcoming: up, past: prev };
   }, [appointments, today, nowHM]);
 
-  const list = tab === "upcoming" ? upcoming : past;
+  const list = (tab === "upcoming" ? upcoming : past).filter(
+    (a) => !branchFilter || a.branch_id === branchFilter,
+  );
 
   function cancel(id: number, branchId: number) {
     const run = async () => {
@@ -70,14 +73,30 @@ export default function AppointmentsScreen() {
         </Pressable>
       </Row>
 
-      <Segmented
-        options={[
-          { key: "upcoming", label: `Предстоящие · ${upcoming.length}` },
-          { key: "past", label: `Прошлые · ${past.length}` },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
+      <View style={{ marginTop: space(4) }}>
+        <Segmented
+          options={[
+            { key: "upcoming", label: `Предстоящие · ${upcoming.length}` },
+            { key: "past", label: `Прошлые · ${past.length}` },
+          ]}
+          value={tab}
+          onChange={setTab}
+        />
+      </View>
+
+      {clinics.length > 1 ? (
+        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: space(2), marginTop: space(3) }}>
+          <Chip label="Все клиники" selected={branchFilter === null} onPress={() => setBranchFilter(null)} />
+          {clinics.map((clinic) => (
+            <Chip
+              key={clinic.id}
+              label={clinic.name}
+              selected={branchFilter === clinic.id}
+              onPress={() => setBranchFilter(clinic.id)}
+            />
+          ))}
+        </View>
+      ) : null}
 
       <View style={{ gap: space(3), marginTop: space(4) }}>
         {query.isLoading ? <LoadingView /> : null}

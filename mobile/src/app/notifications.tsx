@@ -1,35 +1,46 @@
+import { useMemo } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { Bell, CalendarCheck, FileCheck2 } from "lucide-react-native";
-import { Card, EmptyState, Row, Screen, T } from "@/components/ui";
+import { useClinics, useMyAppointments, useVisits } from "@/lib/hooks";
+import { dayLabel, formatDate, todayISO } from "@/lib/format";
+import { Card, EmptyState, LoadingView, Row, Screen, T } from "@/components/ui";
 import { colors, radius, space } from "@/theme";
-
-const ITEMS = [
-  {
-    id: 1,
-    icon: CalendarCheck,
-    title: "Запись подтверждена",
-    body: "МЦ доктора Аладинской, УЗИ, 18:15. Приём подтверждён клиникой.",
-    time: "40 минут назад",
-  },
-  {
-    id: 2,
-    icon: Bell,
-    title: "Напоминание о приёме",
-    body: "Приём через 48 часов. Возьмите с собой удостоверение личности.",
-    time: "вчера",
-  },
-  {
-    id: 3,
-    icon: FileCheck2,
-    title: "Готов протокол",
-    body: "Протокол УЗИ добавлен в раздел «Документы».",
-    time: "2 дня назад",
-  },
-];
 
 export default function NotificationsScreen() {
   const router = useRouter();
+  const appointmentsQuery = useMyAppointments();
+  const visitsQuery = useVisits();
+  const clinicsQuery = useClinics();
+
+  const clinics = clinicsQuery.data?.clinics || [];
+  const visits = visitsQuery.data?.visits || [];
+  const appointments = appointmentsQuery.data?.appointments || [];
+
+  const items = useMemo(() => {
+    const today = todayISO();
+    const reminders = appointments
+      .filter((a) => a.day >= today && a.status !== "cancelled" && a.status !== "no_show")
+      .slice(0, 5)
+      .map((a, index) => ({
+        id: `a-${a.id}`,
+        kind: "appointment" as const,
+        title: a.day === today ? "Приём сегодня" : "Напоминание о приёме",
+        body: `${clinics.find((c) => c.id === a.branch_id)?.name || "Клиника"} · ${a.service_names.join(", ")} · ${dayLabel(a.day)}, ${a.time_from}`,
+        order: index,
+        date: a.day,
+      }));
+    const results = visits.slice(0, 3).map((v, index) => ({
+      id: `v-${v.id}`,
+      kind: "result" as const,
+      title: "Протокол готов",
+      body: `${v.title}. Открыть в разделе «Документы».`,
+      order: 100 + index,
+      date: v.date,
+    }));
+    return [...reminders, ...results];
+  }, [appointments, visits, clinics]);
+
   return (
     <Screen>
       <Row justify="space-between" style={{ paddingTop: space(4) }}>
@@ -40,8 +51,10 @@ export default function NotificationsScreen() {
       </Row>
 
       <View style={{ gap: space(3), marginTop: space(5) }}>
-        {ITEMS.map((item) => {
-          const Icon = item.icon;
+        {appointmentsQuery.isLoading || visitsQuery.isLoading ? <LoadingView /> : null}
+
+        {items.map((item) => {
+          const Icon = item.kind === "appointment" ? CalendarCheck : FileCheck2;
           return (
             <Card key={item.id}>
               <Row gap={3} align="flex-start">
@@ -51,21 +64,23 @@ export default function NotificationsScreen() {
                 <View style={{ flex: 1 }}>
                   <T variant="h3" style={{ fontSize: 15 }}>{item.title}</T>
                   <T variant="small" tone="soft" style={{ marginTop: space(1), lineHeight: 20 }}>{item.body}</T>
-                  <T variant="caption" tone="muted" style={{ marginTop: space(2) }}>{item.time}</T>
+                  <T variant="caption" tone="muted" style={{ marginTop: space(2) }}>{formatDate(item.date)}</T>
                 </View>
               </Row>
             </Card>
           );
         })}
-        {ITEMS.length === 0 ? (
+
+        {!appointmentsQuery.isLoading && items.length === 0 ? (
           <Card>
-            <EmptyState icon={Bell} title="Уведомлений нет" />
+            <EmptyState icon={Bell} title="Уведомлений нет" description="Здесь появятся напоминания о приёмах и готовые протоколы." />
           </Card>
         ) : null}
       </View>
 
       <T variant="caption" tone="muted" style={{ marginTop: space(5), textAlign: "center", lineHeight: 16 }}>
-        WhatsApp-уведомления отправляет клиника. Push в прототипе не подключён.
+        Напоминания строятся по вашим записям и протоколам. WhatsApp-сообщения отправляет клиника,
+        push в прототипе не подключён.
       </T>
     </Screen>
   );

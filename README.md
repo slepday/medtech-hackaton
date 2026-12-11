@@ -124,7 +124,13 @@ npx eas-cli@latest build -p android --profile preview
 
 Для проверки с телефона вне локальной сети нужен HTTPS-адрес BFF:
 
-- **Быстро:** `cloudflared tunnel --url http://localhost:8787` → полученный `https://…` адрес
+- **Скрипт (быстро):**
+  ```powershell
+  winget install --id Cloudflare.cloudflared
+  powershell -ExecutionPolicy Bypass -File scripts/tunnel.ps1
+  ```
+  Скрипт поднимет туннель, запишет адрес в `mobile/.env` и выведет следующие шаги.
+- **Вручную:** `cloudflared tunnel --url http://localhost:8787` → полученный `https://…` адрес
   прописать в `mobile/.env` и перезапустить Expo.
 - **Стабильно:** задеплоить `server/` на Render/Fly/VPS (есть `server/Dockerfile`), задать
   `MYDOC_TOKEN` в переменных окружения.

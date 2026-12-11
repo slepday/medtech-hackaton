@@ -2,6 +2,7 @@ import { Alert, Platform, RefreshControl, StyleSheet, View } from "react-native"
 import { useRouter } from "expo-router";
 import { LogOut, Repeat, ShieldCheck } from "lucide-react-native";
 import { useSession } from "@/lib/session";
+import { API_BASE_URL } from "@/lib/api";
 import { useBonuses, useClinics, usePayments } from "@/lib/hooks";
 import { formatDate, money } from "@/lib/format";
 import { Avatar, Badge, Button, Card, Divider, EmptyState, ListRow, Notice, Row, Screen, T } from "@/components/ui";
@@ -171,6 +172,10 @@ export default function ProfileScreen() {
       <View style={{ marginTop: space(5) }}>
         <Notice text="Данные предоставлены клиникой. Приложение не заменяет консультацию врача." tone="sky" />
       </View>
+
+      <T variant="caption" tone="muted" style={{ marginTop: space(4), textAlign: "center" }}>
+        Сервер: {API_BASE_URL}
+      </T>
     </Screen>
   );
 }
