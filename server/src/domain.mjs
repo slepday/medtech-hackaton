@@ -457,10 +457,14 @@ export async function doctorPatients({ branchId, query }) {
       { id: 104031, fio: "Аладинский Вячеслав", phone: "77761889257", iin: "910923350103", dob: "1991-09-23" },
     ];
   }
-  const list = await mydoc("/patients", {
-    query: { branch_id: branchId, fio: query || undefined, limit: 30 },
-    ttl: ttl.patients,
-  });
+  const q = String(query || "").trim();
+  const digits = q.replace(/\D/g, "");
+  const params = { branch_id: branchId, limit: 30 };
+  if (digits.length === 12) params.iin = digits;
+  else if (digits.length >= 10) params.phone = digits;
+  else if (q) params.fio = q;
+
+  const list = await mydoc("/patients", { query: params, ttl: ttl.patients });
   return (list || []).map((p) => ({ id: p.id, fio: p.fio, phone: p.phone, iin: p.iin, dob: dobISO(p.dob) }));
 }
 

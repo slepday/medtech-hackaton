@@ -25,7 +25,7 @@ export default function DoctorPatients() {
         <Search size={18} color={colors.muted} strokeWidth={1.8} />
         <TextInput
           style={styles.input}
-          placeholder="ФИО пациента"
+          placeholder="ФИО, ИИН или телефон"
           placeholderTextColor={colors.faint}
           value={search}
           onChangeText={setSearch}
