@@ -48,7 +48,21 @@ npx eas-cli build -p android --profile preview
 После установки APK приложение берёт адрес BFF из `EXPO_PUBLIC_API_URL`, зашитого
 на момент сборки. Если адрес изменился — пересоберите.
 
-## 4. Быстрый туннель без Render
+## 4. Временный адрес без Render (Serveo)
+
+Если Render пока недоступен, можно поднять временный HTTPS-адрес через SSH:
+
+```powershell
+ssh -o StrictHostKeyChecking=no -R 80:127.0.0.1:8787 serveo.net
+```
+
+В выводе появится `https://….serveousercontent.com` — это публичный адрес BFF.
+Пропишите его в `mobile/.env` и в `eas.json` (`EXPO_PUBLIC_API_URL`), затем пересоберите APK.
+
+Ограничение: адрес живёт, пока запущен SSH-процесс и компьютер включён. Для модерации
+надёжнее Render.
+
+### cloudflared (если DNS резолвится)
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts/tunnel.ps1
