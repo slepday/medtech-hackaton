@@ -13,9 +13,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ChevronRight, LucideIcon } from "lucide-react-native";
-import { colors, font, radius, shadow, size, space, tones, Tone } from "../theme";
-
-// ---------------------------------------------------------------- текст
+import { colors, font, radius, size, space, tones, Tone } from "../theme";
 
 type TextTone = "ink" | "soft" | "muted" | "primary" | "white" | "success" | "danger";
 
@@ -56,14 +54,14 @@ export function T({
 }
 
 const textStyles = StyleSheet.create({
-  display: { fontFamily: font.bold, fontSize: size.display, lineHeight: 36, letterSpacing: -0.8 },
+  display: { fontFamily: font.bold, fontSize: size.display, lineHeight: 34, letterSpacing: -0.7 },
   h1: { fontFamily: font.bold, fontSize: size.h1, lineHeight: 30, letterSpacing: -0.5 },
   h2: { fontFamily: font.bold, fontSize: size.h2, lineHeight: 26, letterSpacing: -0.3 },
   h3: { fontFamily: font.semibold, fontSize: size.h3, lineHeight: 23, letterSpacing: -0.2 },
   body: { fontFamily: font.medium, fontSize: size.body, lineHeight: 22 },
   small: { fontFamily: font.medium, fontSize: size.small, lineHeight: 19 },
   caption: { fontFamily: font.medium, fontSize: size.caption, lineHeight: 15, letterSpacing: 0.2 },
-  label: { fontFamily: font.medium, fontSize: size.caption, lineHeight: 15, letterSpacing: 0.6, textTransform: "uppercase" },
+  label: { fontFamily: font.semibold, fontSize: size.caption, lineHeight: 15, letterSpacing: 1, textTransform: "uppercase" },
 });
 
 // ---------------------------------------------------------------- каркас
@@ -144,6 +142,27 @@ export function Row({
   );
 }
 
+export function SectionHeader({
+  title,
+  action,
+  onAction,
+}: {
+  title: string;
+  action?: string;
+  onAction?: () => void;
+}) {
+  return (
+    <Row justify="space-between" style={styles.sectionHeader}>
+      <T variant="label" tone="muted">{title}</T>
+      {action ? (
+        <Pressable onPress={onAction} hitSlop={8}>
+          <T variant="caption" tone="primary">{action}</T>
+        </Pressable>
+      ) : null}
+    </Row>
+  );
+}
+
 // ---------------------------------------------------------------- кнопки
 
 export function Button({
@@ -169,11 +188,10 @@ export function Button({
     primary: { bg: colors.primary, fg: colors.white, border: colors.primary },
     secondary: { bg: colors.surface, fg: colors.ink, border: colors.line },
     ghost: { bg: "transparent", fg: colors.primary, border: "transparent" },
-    danger: { bg: colors.dangerSoft, fg: colors.danger, border: colors.dangerSoft },
+    danger: { bg: colors.surface, fg: colors.danger, border: colors.dangerSoft },
   }[variant];
 
-  const disabledPalette = { fg: colors.faint };
-  const fg = disabled ? disabledPalette.fg : palette.fg;
+  const fg = disabled ? colors.faint : palette.fg;
 
   return (
     <Pressable
@@ -221,15 +239,13 @@ export function IconButton({
       style={({ pressed }) => [
         styles.iconButton,
         tone === "primary" && { backgroundColor: colors.primary, borderColor: colors.primary },
-        pressed && { opacity: 0.75 },
+        pressed && { opacity: 0.7 },
       ]}
     >
-      <Icon size={iconSize} color={tone === "primary" ? colors.white : colors.ink} strokeWidth={1.9} />
+      <Icon size={iconSize} color={tone === "primary" ? colors.white : colors.ink} strokeWidth={1.8} />
     </Pressable>
   );
 }
-
-// ---------------------------------------------------------------- поля
 
 export function Input({
   label,
@@ -246,12 +262,7 @@ export function Input({
         </T>
       ) : null}
       <View style={[styles.inputWrap, error ? { borderColor: colors.danger } : null]}>
-        <TextInput
-          placeholderTextColor={colors.faint}
-          style={styles.input}
-          autoCapitalize="none"
-          {...props}
-        />
+        <TextInput placeholderTextColor={colors.faint} style={styles.input} autoCapitalize="none" {...props} />
         {right}
       </View>
       {error ? (
@@ -298,7 +309,7 @@ export function Chip({
         pressed && { opacity: 0.8 },
       ]}
     >
-      {Icon ? <Icon size={14} color={selected ? colors.white : colors.inkSoft} strokeWidth={1.9} /> : null}
+      {Icon ? <Icon size={14} color={selected ? colors.white : colors.inkSoft} strokeWidth={1.8} /> : null}
       <Text style={[styles.chipText, selected && { color: colors.white }]}>{label}</Text>
     </Pressable>
   );
@@ -332,18 +343,8 @@ export function Segmented<T extends string>({
 }
 
 export function Avatar({ name, size: avatarSize = 44, tone = "pink" }: { name: string; size?: number; tone?: "pink" | "sky" | "green" | "wheat" }) {
-  const bg = {
-    pink: colors.primarySoft,
-    sky: colors.skySoft,
-    green: colors.green,
-    wheat: colors.wheat,
-  }[tone];
-  const fg = {
-    pink: colors.primary,
-    sky: "#1C6B80",
-    green: colors.greenInk,
-    wheat: colors.wheatInk,
-  }[tone];
+  const bg = { pink: colors.primarySoft, sky: colors.skySoft, green: colors.green, wheat: colors.wheat }[tone];
+  const fg = { pink: colors.primary, sky: "#1C6B80", green: colors.greenInk, wheat: colors.wheatInk }[tone];
   const initials = name
     .split(" ")
     .filter(Boolean)
@@ -379,10 +380,8 @@ export function EmptyState({
   description?: string;
 }) {
   return (
-    <View style={{ alignItems: "center", paddingVertical: space(12) }}>
-      <View style={styles.emptyIcon}>
-        <Icon size={26} color={colors.faint} strokeWidth={1.6} />
-      </View>
+    <View style={{ alignItems: "center", paddingVertical: space(10) }}>
+      <Icon size={28} color={colors.faint} strokeWidth={1.4} />
       <T variant="h3" style={{ marginTop: space(4), textAlign: "center" }}>
         {title}
       </T>
@@ -424,7 +423,6 @@ export function ErrorView({ message, onRetry }: { message: string; onRetry?: () 
 export function Notice({ text, tone = "wheat" }: { text: string; tone?: Tone }) {
   return (
     <View style={[styles.notice, { backgroundColor: tones[tone].bg }]}>
-      <View style={[styles.noticeDot, { backgroundColor: tones[tone].fg }]} />
       <T variant="caption" style={{ flex: 1, color: tones[tone].fg }}>
         {text}
       </T>
@@ -439,6 +437,7 @@ export function ListRow({
   onPress,
   icon: Icon,
   last,
+  chevron = true,
 }: {
   title: string;
   subtitle?: string;
@@ -446,13 +445,14 @@ export function ListRow({
   onPress?: () => void;
   icon?: LucideIcon;
   last?: boolean;
+  chevron?: boolean;
 }) {
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.listRow, !last && styles.listRowBorder, pressed && { opacity: 0.7 }]}
+      style={({ pressed }) => [styles.listRow, !last && styles.listRowBorder, pressed && onPress ? { opacity: 0.6 } : null]}
     >
-      {Icon ? <Icon size={20} color={colors.inkSoft} strokeWidth={1.8} /> : null}
+      {Icon ? <Icon size={20} color={colors.inkSoft} strokeWidth={1.7} /> : null}
       <View style={{ flex: 1 }}>
         <T variant="body">{title}</T>
         {subtitle ? (
@@ -462,7 +462,7 @@ export function ListRow({
         ) : null}
       </View>
       {value ? <T variant="small" tone="muted">{value}</T> : null}
-      {onPress ? <ChevronRight size={18} color={colors.faint} strokeWidth={1.8} /> : null}
+      {onPress && chevron ? <ChevronRight size={18} color={colors.faint} strokeWidth={1.6} /> : null}
     </Pressable>
   );
 }
@@ -471,27 +471,33 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.bg },
   card: {
     backgroundColor: colors.surface,
-    borderRadius: radius.lg,
+    borderRadius: radius.md,
     borderWidth: 1,
     borderColor: colors.line,
-    ...shadow.card,
   },
   cardPadded: { padding: space(4) },
-  divider: { height: 1, backgroundColor: colors.lineSoft, marginVertical: space(3) },
+  divider: { height: 1, backgroundColor: colors.line, marginVertical: space(3) },
+  sectionHeader: {
+    marginTop: space(7),
+    marginBottom: space(3),
+    paddingBottom: space(2),
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
+  },
   button: {
-    minHeight: 54,
-    borderRadius: radius.md,
+    minHeight: 52,
+    borderRadius: radius.pill,
     borderWidth: 1,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: space(5),
   },
-  buttonCompact: { minHeight: 42, paddingHorizontal: space(4) },
-  buttonText: { fontFamily: font.semibold, fontSize: 16, letterSpacing: -0.1 },
+  buttonCompact: { minHeight: 40, paddingHorizontal: space(4) },
+  buttonText: { fontFamily: font.semibold, fontSize: 15, letterSpacing: 0 },
   iconButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
+    width: 42,
+    height: 42,
+    borderRadius: radius.sm,
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
@@ -505,20 +511,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderWidth: 1,
     borderColor: colors.line,
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     paddingHorizontal: space(4),
-    minHeight: 54,
+    minHeight: 52,
   },
   input: { flex: 1, fontFamily: font.medium, fontSize: 16, color: colors.ink, paddingVertical: space(2) },
-  badge: { paddingHorizontal: space(2.5), paddingVertical: space(1), borderRadius: radius.pill, alignSelf: "flex-start" },
-  badgeText: { fontFamily: font.semibold, fontSize: size.caption, letterSpacing: 0.2 },
+  badge: { paddingHorizontal: space(2), paddingVertical: 3, borderRadius: radius.sm, alignSelf: "flex-start" },
+  badgeText: { fontFamily: font.semibold, fontSize: 11, letterSpacing: 0.2 },
   chip: {
     flexDirection: "row",
     alignItems: "center",
     gap: space(2),
-    paddingHorizontal: space(4),
-    paddingVertical: space(2.5),
-    borderRadius: radius.pill,
+    paddingHorizontal: space(3.5),
+    paddingVertical: space(2),
+    borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
@@ -526,24 +532,14 @@ const styles = StyleSheet.create({
   chipText: { fontFamily: font.semibold, fontSize: size.small, color: colors.inkSoft },
   segmented: {
     flexDirection: "row",
-    backgroundColor: colors.surfaceWarm,
-    borderRadius: radius.md,
-    padding: space(1),
-    gap: space(1),
+    gap: space(6),
+    borderBottomWidth: 1,
+    borderBottomColor: colors.line,
   },
-  segment: { flex: 1, paddingVertical: space(2.5), borderRadius: radius.sm, alignItems: "center" },
-  segmentActive: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.line },
+  segment: { paddingVertical: space(3), borderBottomWidth: 2, borderBottomColor: "transparent" },
+  segmentActive: { borderBottomColor: colors.primary },
   segmentText: { fontFamily: font.semibold, fontSize: size.small, color: colors.muted },
-  emptyIcon: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-    backgroundColor: colors.surfaceWarm,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  notice: { flexDirection: "row", gap: space(2.5), padding: space(3), borderRadius: radius.md, alignItems: "flex-start" },
-  noticeDot: { width: 5, height: 5, borderRadius: 3, marginTop: 5 },
-  listRow: { flexDirection: "row", alignItems: "center", gap: space(3), paddingVertical: space(3.5) },
+  notice: { padding: space(3.5), borderRadius: radius.sm },
+  listRow: { flexDirection: "row", alignItems: "center", gap: space(3), paddingVertical: space(4) },
   listRowBorder: { borderBottomWidth: 1, borderBottomColor: colors.lineSoft },
 });

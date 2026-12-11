@@ -1,31 +1,28 @@
 /**
  * Дизайн-токены.
  *
- * Палитра и тон взяты с сайта клиники newlifediagn.kz (МЦ доктора Аладинской):
- * маджента #C6007F, тёплый фон #FAF8F2, пастельные акценты.
- * Шрифт сайта — Circe; в приложении используем близкий Manrope (кириллица).
+ * Бренд клиники: маджента #C6007F, логотип NewLife Diagnostic.
+ * Визуальный язык — как у медицинского учреждения, а не у лендинга:
+ * белый фон, тонкие линии, минимум скруглений и теней, крупная типографика.
  */
 
 export const colors = {
-  // основа
-  ink: "#333333",
-  inkSoft: "#4A4A4A",
-  muted: "#8D8D8D",
-  faint: "#B9B4AC",
+  ink: "#1B1B1B",
+  inkSoft: "#444444",
+  muted: "#6F6F6F",
+  faint: "#A3A3A3",
 
-  bg: "#FAF8F2",
+  bg: "#FFFFFF",
   surface: "#FFFFFF",
-  surfaceWarm: "#F6F3EC",
-  line: "#ECE7DD",
-  lineSoft: "#F3EFE7",
+  surfaceWarm: "#F7F7F7",
+  line: "#E6E6E6",
+  lineSoft: "#F1F1F1",
 
-  // бренд
   primary: "#C6007F",
   primaryPressed: "#A8006C",
-  primarySoft: "#FFF1F6",
-  primaryLine: "#F6D3E5",
+  primarySoft: "#FDF0F7",
+  primaryLine: "#F0CFE2",
 
-  // пастель с сайта
   sky: "#D1EDF6",
   skySoft: "#EAF7FB",
   green: "#E2F0D7",
@@ -35,7 +32,6 @@ export const colors = {
   peach: "#F8E1D1",
   peachInk: "#9A4A1F",
 
-  // семантика
   success: "#3F7A2E",
   successSoft: "#EAF4E4",
   warning: "#8A5A00",
@@ -46,7 +42,7 @@ export const colors = {
   infoSoft: "#EAF0FE",
 
   white: "#FFFFFF",
-  overlay: "rgba(51, 51, 51, 0.35)",
+  overlay: "rgba(27, 27, 27, 0.35)",
 } as const;
 
 export const font = {
@@ -58,7 +54,7 @@ export const font = {
 } as const;
 
 export const size = {
-  display: 30,
+  display: 28,
   h1: 24,
   h2: 20,
   h3: 17,
@@ -68,30 +64,18 @@ export const size = {
 } as const;
 
 export const radius = {
-  sm: 10,
-  md: 14,
-  lg: 20,
-  xl: 26,
+  sm: 2,
+  md: 4,
+  lg: 6,
+  xl: 8,
   pill: 999,
 } as const;
 
 export const space = (n: number) => n * 4;
 
 export const shadow = {
-  card: {
-    shadowColor: "#4A3B2A",
-    shadowOpacity: 0.06,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 2,
-  },
-  sheet: {
-    shadowColor: "#4A3B2A",
-    shadowOpacity: 0.12,
-    shadowRadius: 28,
-    shadowOffset: { width: 0, height: 14 },
-    elevation: 8,
-  },
+  card: {},
+  sheet: {},
 } as const;
 
 export type Tone = "primary" | "success" | "warning" | "danger" | "neutral" | "sky" | "green" | "wheat" | "peach";

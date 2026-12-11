@@ -1,12 +1,12 @@
 import { useState } from "react";
-import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
-import { Coffee } from "lucide-react-native";
+import { Coffee, Menu } from "lucide-react-native";
 import { useSession } from "@/lib/session";
 import { useClinics, useDoctorSchedule } from "@/lib/hooks";
 import { dateStrip, dayLabel, money } from "@/lib/format";
 import { AppointmentCard } from "@/components/AppointmentCard";
-import { Badge, Card, EmptyState, ErrorView, LoadingView, Notice, Row, Screen, T } from "@/components/ui";
+import { Badge, Card, EmptyState, ErrorView, IconButton, LoadingView, Notice, Row, Screen, T } from "@/components/ui";
 import { colors, radius, space } from "@/theme";
 
 export default function DoctorSchedule() {
@@ -30,6 +30,11 @@ export default function DoctorSchedule() {
       }
     >
       <Row justify="space-between" style={{ paddingTop: space(4) }}>
+        <Image source={require("../../../../assets/logo-small.png")} style={{ width: 110, height: 38 }} resizeMode="contain" />
+        <IconButton icon={Menu} label="Меню" onPress={() => router.push("/menu")} />
+      </Row>
+
+      <Row justify="space-between" style={{ marginTop: space(4) }}>
         <View>
           <T variant="caption" tone="muted">Кабинет врача</T>
           <T variant="h1">{user?.fullname?.split(" ").slice(0, 2).join(" ")}</T>
@@ -71,17 +76,16 @@ export default function DoctorSchedule() {
         })}
       </ScrollView>
 
-      <Row gap={3}>
-        <Card style={{ flex: 1 }}>
+      <Row gap={4} align="flex-start">
+        <View style={{ flex: 1 }}>
           <T variant="caption" tone="muted">Приёмов</T>
-          <T variant="h1" style={{ marginTop: space(1) }}>{appointments.length}</T>
-          <T variant="caption" tone="muted" style={{ marginTop: 2 }}>{dayLabel(date)}</T>
-        </Card>
-        <Card style={{ flex: 1 }}>
+          <T variant="h1" style={{ marginTop: 2 }}>{appointments.length}</T>
+        </View>
+        <View style={{ width: 1, height: 42, backgroundColor: colors.line }} />
+        <View style={{ flex: 1 }}>
           <T variant="caption" tone="muted">Сумма услуг</T>
-          <T variant="h1" style={{ marginTop: space(1), fontSize: 22 }}>{money(total)}</T>
-          <T variant="caption" tone="muted" style={{ marginTop: 2 }}>по записям дня</T>
-        </Card>
+          <T variant="h2" style={{ marginTop: 2 }}>{money(total)}</T>
+        </View>
       </Row>
 
       <Row justify="space-between" style={{ marginTop: space(6), marginBottom: space(3) }}>
@@ -89,7 +93,7 @@ export default function DoctorSchedule() {
         <T variant="caption" tone="muted">{dayLabel(date)}</T>
       </Row>
 
-      <View style={{ gap: space(3) }}>
+      <View>
         {query.isLoading ? <LoadingView label="Загружаем расписание" /> : null}
         {query.isError ? <ErrorView message={(query.error as Error).message} onRetry={() => void query.refetch()} /> : null}
 

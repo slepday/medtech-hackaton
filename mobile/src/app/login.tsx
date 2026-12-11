@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Image,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -8,10 +9,9 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { LinearGradient } from "expo-linear-gradient";
-import { ArrowRight, Eye, EyeOff, KeyRound, MessageCircle, ShieldCheck } from "lucide-react-native";
+import { ArrowRight, Eye, EyeOff, KeyRound, MessageCircle } from "lucide-react-native";
 import { useSession } from "@/lib/session";
 import { formatPhone } from "@/lib/format";
 import { Button, Notice, Row, Segmented, T } from "@/components/ui";
@@ -68,156 +68,137 @@ export default function LoginScreen() {
   }
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { paddingTop: insets.top }]}>
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView contentContainerStyle={{ paddingBottom: space(10) }} keyboardShouldPersistTaps="handled">
-          <LinearGradient
-            colors={["#FFE9F3", "#FAF8F2"]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0.4, y: 1 }}
-            style={[styles.hero, { paddingTop: insets.top + space(5) }]}
-          >
-            <Row gap={2.5}>
-              <View style={styles.logo}>
-                <T style={{ color: colors.white, fontFamily: font.extrabold, fontSize: 18 }}>M</T>
-              </View>
-              <View>
-                <T variant="h3" style={{ letterSpacing: -0.3 }}>MyDoc</T>
-                <T variant="caption" tone="muted">МЦ доктора Аладинской</T>
-              </View>
-            </Row>
-
-            <T variant="display" style={{ marginTop: space(10), maxWidth: 300 }}>
-              Запись, результаты и документы — в телефоне
+          <View style={{ paddingHorizontal: space(5), paddingTop: space(6) }}>
+            <Image source={require("../../assets/logo.png")} style={styles.logo} resizeMode="contain" />
+            <T variant="caption" tone="muted" style={{ marginTop: space(4) }}>
+              Личный кабинет пациента и врача
             </T>
-            <T variant="small" tone="soft" style={{ marginTop: space(3), maxWidth: 280 }}>
-              Онлайн-запись 24/7, история приёмов и протоколы исследований в одном приложении.
+            <T variant="h1" style={{ marginTop: space(2) }}>
+              Вход по номеру телефона
             </T>
-          </LinearGradient>
+          </View>
 
-          <View style={{ paddingHorizontal: space(5) }}>
-            <View style={styles.card}>
-              <Segmented
-                options={[
-                  { key: "patient", label: "Пациент" },
-                  { key: "doctor", label: "Врач" },
-                ]}
-                value={role}
-                onChange={(next) => {
-                  setRole(next);
-                  setError(null);
-                  setOtpMode(false);
-                  setCodeSent(false);
-                }}
+          <View style={{ paddingHorizontal: space(5), marginTop: space(7) }}>
+            <Segmented
+              options={[
+                { key: "patient", label: "Пациент" },
+                { key: "doctor", label: "Врач" },
+              ]}
+              value={role}
+              onChange={(next) => {
+                setRole(next);
+                setError(null);
+                setOtpMode(false);
+                setCodeSent(false);
+              }}
+            />
+
+            <View style={{ marginTop: space(6) }}>
+              <T variant="small" tone="soft" style={{ marginBottom: space(2) }}>
+                Телефон, привязанный к клинике
+              </T>
+              <View style={styles.inputWrap}>
+                <TextInput
+                  style={styles.input}
+                  placeholder="+7 777 000 00 00"
+                  placeholderTextColor={colors.faint}
+                  keyboardType="phone-pad"
+                  value={phone}
+                  onChangeText={(v) => setPhone(formatPhone(v))}
+                />
+              </View>
+
+              {!otpMode ? (
+                <>
+                  <T variant="small" tone="soft" style={{ marginTop: space(4), marginBottom: space(2) }}>
+                    Пароль
+                  </T>
+                  <View style={styles.inputWrap}>
+                    <TextInput
+                      style={styles.input}
+                      placeholder="Пароль из WhatsApp"
+                      placeholderTextColor={colors.faint}
+                      secureTextEntry={!showPassword}
+                      value={password}
+                      onChangeText={setPassword}
+                    />
+                    <Pressable onPress={() => setShowPassword((v) => !v)} hitSlop={10}>
+                      {showPassword ? (
+                        <EyeOff size={19} color={colors.muted} strokeWidth={1.8} />
+                      ) : (
+                        <Eye size={19} color={colors.muted} strokeWidth={1.8} />
+                      )}
+                    </Pressable>
+                  </View>
+                </>
+              ) : codeSent ? (
+                <>
+                  <T variant="small" tone="soft" style={{ marginTop: space(4), marginBottom: space(2) }}>
+                    Код из WhatsApp
+                  </T>
+                  <View style={styles.inputWrap}>
+                    <KeyRound size={18} color={colors.muted} strokeWidth={1.8} />
+                    <TextInput
+                      style={styles.input}
+                      placeholder="4 цифры"
+                      placeholderTextColor={colors.faint}
+                      keyboardType="number-pad"
+                      maxLength={4}
+                      value={code}
+                      onChangeText={(v) => setCode(v.replace(/\D/g, "").slice(0, 4))}
+                    />
+                  </View>
+                </>
+              ) : null}
+
+              {demoCode ? (
+                <View style={styles.codeHint}>
+                  <T variant="caption" tone="soft">Демо-код</T>
+                  <T variant="h3" tone="primary">{demoCode}</T>
+                </View>
+              ) : null}
+
+              {error ? (
+                <View style={{ marginTop: space(4) }}>
+                  <Notice text={error} tone="danger" />
+                </View>
+              ) : null}
+
+              <Button
+                title={otpMode && !codeSent ? "Получить код" : "Войти"}
+                icon={ArrowRight}
+                loading={loading}
+                onPress={() => void submit()}
+                style={{ marginTop: space(6) }}
               />
 
-              <View style={{ marginTop: space(6) }}>
-                <T variant="small" tone="soft" style={{ marginBottom: space(2) }}>
-                  Номер телефона
-                </T>
-                <View style={styles.inputWrap}>
-                  <TextInput
-                    style={styles.input}
-                    placeholder="+7 777 000 00 00"
-                    placeholderTextColor={colors.faint}
-                    keyboardType="phone-pad"
-                    value={phone}
-                    onChangeText={(v) => setPhone(formatPhone(v))}
-                  />
-                </View>
-
-                {!otpMode ? (
-                  <>
-                    <T variant="small" tone="soft" style={{ marginTop: space(4), marginBottom: space(2) }}>
-                      Пароль
-                    </T>
-                    <View style={styles.inputWrap}>
-                      <TextInput
-                        style={styles.input}
-                        placeholder="Пароль из WhatsApp"
-                        placeholderTextColor={colors.faint}
-                        secureTextEntry={!showPassword}
-                        value={password}
-                        onChangeText={setPassword}
-                      />
-                      <Pressable onPress={() => setShowPassword((v) => !v)} hitSlop={10}>
-                        {showPassword ? (
-                          <EyeOff size={19} color={colors.muted} strokeWidth={1.8} />
-                        ) : (
-                          <Eye size={19} color={colors.muted} strokeWidth={1.8} />
-                        )}
-                      </Pressable>
-                    </View>
-                  </>
-                ) : codeSent ? (
-                  <>
-                    <T variant="small" tone="soft" style={{ marginTop: space(4), marginBottom: space(2) }}>
-                      Код из WhatsApp
-                    </T>
-                    <View style={styles.inputWrap}>
-                      <KeyRound size={18} color={colors.muted} strokeWidth={1.8} />
-                      <TextInput
-                        style={styles.input}
-                        placeholder="4 цифры"
-                        placeholderTextColor={colors.faint}
-                        keyboardType="number-pad"
-                        maxLength={4}
-                        value={code}
-                        onChangeText={(v) => setCode(v.replace(/\D/g, "").slice(0, 4))}
-                      />
-                    </View>
-                  </>
-                ) : null}
-
-                {demoCode ? (
-                  <View style={styles.codeHint}>
-                    <T variant="caption" tone="soft">Демо-код</T>
-                    <T variant="h3" tone="primary">{demoCode}</T>
-                  </View>
-                ) : null}
-
-                {error ? (
-                  <View style={{ marginTop: space(4) }}>
-                    <Notice text={error} tone="danger" />
-                  </View>
-                ) : null}
-
-                <Button
-                  title={otpMode && !codeSent ? "Получить код" : "Войти"}
-                  icon={ArrowRight}
-                  loading={loading}
-                  onPress={() => void submit()}
-                  style={{ marginTop: space(6) }}
-                />
-
-                {role === "doctor" ? (
-                  <Pressable
-                    onPress={() => {
-                      setOtpMode((v) => !v);
-                      setCodeSent(false);
-                      setError(null);
-                    }}
-                    style={styles.linkRow}
-                  >
-                    <MessageCircle size={16} color={colors.primary} strokeWidth={1.8} />
-                    <T variant="small" tone="primary">
-                      {otpMode ? "Войти по паролю" : "Войти по коду из WhatsApp"}
-                    </T>
-                  </Pressable>
-                ) : (
-                  <T variant="caption" tone="muted" style={{ textAlign: "center", marginTop: space(4) }}>
-                    Пароль создаётся клиникой при первой записи и приходит в WhatsApp
+              {role === "doctor" ? (
+                <Pressable
+                  onPress={() => {
+                    setOtpMode((v) => !v);
+                    setCodeSent(false);
+                    setError(null);
+                  }}
+                  style={styles.linkRow}
+                >
+                  <MessageCircle size={16} color={colors.primary} strokeWidth={1.8} />
+                  <T variant="small" tone="primary">
+                    {otpMode ? "Войти по паролю" : "Войти по коду из WhatsApp"}
                   </T>
-                )}
-              </View>
+                </Pressable>
+              ) : (
+                <T variant="caption" tone="muted" style={{ textAlign: "center", marginTop: space(4) }}>
+                  Пароль создаёт клиника при первой записи и присылает в WhatsApp
+                </T>
+              )}
             </View>
 
-            <View style={styles.demoBlock}>
-              <Row gap={2}>
-                <ShieldCheck size={14} color={colors.muted} strokeWidth={1.8} />
-                <T variant="caption" tone="muted">Тестовые доступы для проверки</T>
-              </Row>
-              <View style={{ marginTop: space(3), gap: space(1) }}>
+            <View style={styles.demo}>
+              <T variant="label" tone="muted">Демо-доступы для проверки</T>
+              <View style={{ marginTop: space(2) }}>
                 {ACCOUNTS.map((account) => (
                   <Pressable
                     key={account.phone + account.name}
@@ -238,8 +219,9 @@ export default function LoginScreen() {
               </View>
             </View>
 
-            <T variant="caption" tone="muted" style={{ textAlign: "center", marginTop: space(6), lineHeight: 16 }}>
-              Данные защищены. Приложение не заменяет консультацию врача.
+            <T variant="caption" tone="muted" style={{ marginTop: space(6), lineHeight: 16 }}>
+              МЦ доктора Аладинской · г. Петропавловск, ул. Интернациональная, 90{"\n"}
+              +7 (7152) 500-999
             </T>
           </View>
         </ScrollView>
@@ -250,34 +232,13 @@ export default function LoginScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  hero: {
-    paddingHorizontal: space(5),
-    paddingBottom: space(10),
-    borderBottomLeftRadius: 32,
-    borderBottomRightRadius: 32,
-  },
-  logo: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: colors.primary,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.line,
-    padding: space(5),
-    marginTop: -space(8),
-  },
+  logo: { width: 240, height: 82 },
   inputWrap: {
     flexDirection: "row",
     alignItems: "center",
     gap: space(2),
-    minHeight: 54,
-    borderRadius: radius.md,
+    minHeight: 52,
+    borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.line,
     paddingHorizontal: space(4),
@@ -293,7 +254,7 @@ const styles = StyleSheet.create({
   codeHint: {
     marginTop: space(4),
     padding: space(3),
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     backgroundColor: colors.primarySoft,
     flexDirection: "row",
     justifyContent: "space-between",
@@ -306,17 +267,12 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: space(2),
   },
-  demoBlock: {
-    marginTop: space(6),
-    padding: space(4),
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surfaceWarm,
-  },
+  demo: { marginTop: space(8), borderTopWidth: 1, borderTopColor: colors.line, paddingTop: space(4) },
   demoRow: {
     flexDirection: "row",
     alignItems: "center",
-    paddingVertical: space(1.5),
+    paddingVertical: space(2.5),
+    borderBottomWidth: 1,
+    borderBottomColor: colors.lineSoft,
   },
 });
