@@ -50,6 +50,12 @@ export default function LoginScreen() {
   const [serverError, setServerError] = useState<string | null>(null);
   const [serverSaving, setServerSaving] = useState(false);
 
+  function openServer() {
+    setServerValue(getApiBaseUrl());
+    setServerError(null);
+    setServerOpen(true);
+  }
+
   async function applyServer() {
     let url = serverValue.trim();
     if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
@@ -195,6 +201,11 @@ export default function LoginScreen() {
               {error ? (
                 <View style={{ marginTop: space(4) }}>
                   <Notice text={error} tone="danger" />
+                  {error.includes("Нет связи") ? (
+                    <Pressable onPress={openServer} style={{ marginTop: space(2) }}>
+                      <T variant="caption" tone="primary">Изменить адрес сервера</T>
+                    </Pressable>
+                  ) : null}
                 </View>
               ) : null}
 
@@ -256,11 +267,7 @@ export default function LoginScreen() {
             </T>
 
             <Pressable
-              onPress={() => {
-                setServerValue(getApiBaseUrl());
-                setServerError(null);
-                setServerOpen(true);
-              }}
+              onPress={openServer}
               style={{ marginTop: space(4) }}
             >
               <T variant="caption" tone="muted">

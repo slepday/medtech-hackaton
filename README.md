@@ -134,8 +134,9 @@ npx eas-cli@latest build -p android --profile preview
   Скрипт поднимет туннель, запишет адрес в `mobile/.env` и выведет следующие шаги.
 - **Вручную:** `cloudflared tunnel --url http://localhost:8787` → полученный `https://…` адрес
   прописать в `mobile/.env` и перезапустить Expo.
-- **Стабильно:** задеплоить `server/` на Render/Fly/VPS (есть `server/Dockerfile` и `render.yaml`
-  для Render Blueprint), задать `MYDOC_TOKEN` в переменных окружения.
+- **Стабильно:** Render Blueprint в один клик:
+  https://render.com/deploy?repo=https://github.com/slepday/medtech-hackaton
+  Указать `MYDOC_TOKEN` в переменных окружения.
 
 Компьютер с Expo-туннелем и BFF должен оставаться включённым на время модерации 14 декабря.
 

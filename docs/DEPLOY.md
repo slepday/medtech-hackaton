@@ -5,7 +5,8 @@
 ## 1. BFF на Render (рекомендуется)
 
 1. Зарегистрироваться на [render.com](https://render.com) через GitHub.
-2. **New → Blueprint** → выбрать репозиторий `slepday/medtech-hackaton`.
+2. Открыть https://render.com/deploy?repo=https://github.com/slepday/medtech-hackaton
+   (или New → Blueprint → выбрать репозиторий).
 3. Render прочитает `render.yaml` и создаст сервис `mydoc-bff` из `server/Dockerfile`.
 4. В переменных окружения указать:
    - `MYDOC_TOKEN` — токен подписчика MyDoc (значение из `server/.env`);
