@@ -1,0 +1,12 @@
+{
+  "name": "medtech-hackaton",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix mobile install",
+    "server": "npm --prefix server run dev",
+    "mobile": "npm --prefix mobile run start",
+    "mobile:tunnel": "npm --prefix mobile run start:tunnel",
+    "typecheck": "npm --prefix mobile run typecheck"
+  }
+}

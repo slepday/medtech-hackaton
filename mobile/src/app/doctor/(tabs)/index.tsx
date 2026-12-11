@@ -1,0 +1,144 @@
+import { useState } from "react";
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { useRouter } from "expo-router";
+import { Coffee } from "lucide-react-native";
+import { useSession } from "@/lib/session";
+import { useClinics, useDoctorSchedule } from "@/lib/hooks";
+import { dateStrip, dayLabel, money } from "@/lib/format";
+import { AppointmentCard } from "@/components/AppointmentCard";
+import { Badge, Card, EmptyState, ErrorView, LoadingView, Notice, Row, Screen, T } from "@/components/ui";
+import { colors, radius, space } from "@/theme";
+
+export default function DoctorSchedule() {
+  const router = useRouter();
+  const user = useSession((s) => s.user);
+  const activeBranchId = useSession((s) => s.activeBranchId);
+  const setActiveBranch = useSession((s) => s.setActiveBranch);
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+
+  const clinicsQuery = useClinics();
+  const query = useDoctorSchedule(activeBranchId, date);
+  const clinics = clinicsQuery.data?.clinics || [];
+  const appointments = query.data?.appointments || [];
+  const days = dateStrip(14);
+  const total = appointments.reduce((sum, a) => sum + (a.total_cost || 0), 0);
+
+  return (
+    <Screen
+      refreshControl={
+        <RefreshControl refreshing={query.isRefetching} onRefresh={() => void query.refetch()} tintColor={colors.primary} />
+      }
+    >
+      <Row justify="space-between" style={{ paddingTop: space(4) }}>
+        <View>
+          <T variant="caption" tone="muted">Кабинет врача</T>
+          <T variant="h1">{user?.fullname?.split(" ").slice(0, 2).join(" ")}</T>
+        </View>
+        {clinics.length > 1 ? (
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ maxWidth: 160 }} contentContainerStyle={{ gap: space(2) }}>
+            {clinics.map((clinic) => {
+              const selected = clinic.id === activeBranchId;
+              return (
+                <Pressable
+                  key={clinic.id}
+                  onPress={() => setActiveBranch(clinic.id)}
+                  style={[styles.clinicChip, selected && { backgroundColor: colors.ink, borderColor: colors.ink }]}
+                >
+                  <T variant="caption" style={{ color: selected ? colors.white : colors.inkSoft }}>{clinic.short_name}</T>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        ) : (
+          <Badge label={clinics[0]?.short_name || "Клиника"} tone="neutral" />
+        )}
+      </Row>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space(2), paddingVertical: space(5) }}>
+        {days.map((day) => {
+          const active = day.iso === date;
+          return (
+            <Pressable
+              key={day.iso}
+              onPress={() => setDate(day.iso)}
+              style={[styles.day, active && { backgroundColor: colors.primary, borderColor: colors.primary }]}
+            >
+              <T variant="caption" style={{ color: active ? "rgba(255,255,255,0.75)" : colors.muted }}>{day.weekday}</T>
+              <T variant="h2" style={{ color: active ? colors.white : colors.ink, marginVertical: 1 }}>{day.day}</T>
+              <T variant="caption" style={{ color: active ? "rgba(255,255,255,0.75)" : colors.muted }}>{day.month}</T>
+            </Pressable>
+          );
+        })}
+      </ScrollView>
+
+      <Row gap={3}>
+        <Card style={{ flex: 1 }}>
+          <T variant="caption" tone="muted">Приёмов</T>
+          <T variant="h1" style={{ marginTop: space(1) }}>{appointments.length}</T>
+          <T variant="caption" tone="muted" style={{ marginTop: 2 }}>{dayLabel(date)}</T>
+        </Card>
+        <Card style={{ flex: 1 }}>
+          <T variant="caption" tone="muted">Сумма услуг</T>
+          <T variant="h1" style={{ marginTop: space(1), fontSize: 22 }}>{money(total)}</T>
+          <T variant="caption" tone="muted" style={{ marginTop: 2 }}>по записям дня</T>
+        </Card>
+      </Row>
+
+      <Row justify="space-between" style={{ marginTop: space(6), marginBottom: space(3) }}>
+        <T variant="h2">Приёмы</T>
+        <T variant="caption" tone="muted">{dayLabel(date)}</T>
+      </Row>
+
+      <View style={{ gap: space(3) }}>
+        {query.isLoading ? <LoadingView label="Загружаем расписание" /> : null}
+        {query.isError ? <ErrorView message={(query.error as Error).message} onRetry={() => void query.refetch()} /> : null}
+
+        {appointments.map((item) => (
+          <AppointmentCard
+            key={item.id}
+            appointment={item}
+            mode="doctor"
+            onPress={() =>
+              router.push({
+                pathname: "/doctor/patient/[id]",
+                params: { id: String(item.patient_id), appointmentId: String(item.id) },
+              })
+            }
+          />
+        ))}
+
+        {!query.isLoading && appointments.length === 0 ? (
+          <Card>
+            <EmptyState icon={Coffee} title="На этот день записей нет" description="Выберите другую дату в календаре." />
+          </Card>
+        ) : null}
+      </View>
+
+      {appointments.length ? (
+        <View style={{ marginTop: space(4) }}>
+          <Notice text="Нажмите на приём, чтобы открыть карточку пациента и заполнить протокол." tone="sky" />
+        </View>
+      ) : null}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  clinicChip: {
+    paddingHorizontal: space(3),
+    paddingVertical: space(2),
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
+  },
+  day: {
+    width: 58,
+    paddingVertical: space(2.5),
+    alignItems: "center",
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
+  },
+});
