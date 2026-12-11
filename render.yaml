@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: mydoc-bff
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: ./server
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: MYDOC_TOKEN
+        sync: false
+      - key: MYDOC_BASE_URL
+        value: https://api.my-doc.kz/api
+      - key: MYDOC_MIN_INTERVAL_MS
+        value: "400"
+      - key: OTP_DEMO
+        value: "true"
+      - key: LOG_LEVEL
+        value: info
