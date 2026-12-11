@@ -7,7 +7,7 @@
     "preview": {
       "distribution": "internal",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://8b13ad7837b8559e-188-247-203-233.serveousercontent.com"
+        "EXPO_PUBLIC_API_URL": "https://d9958c12761fe58b-188-247-203-233.serveousercontent.com"
       },
       "android": {
         "buildType": "apk"
@@ -15,7 +15,7 @@
     },
     "production": {
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://8b13ad7837b8559e-188-247-203-233.serveousercontent.com"
+        "EXPO_PUBLIC_API_URL": "https://d9958c12761fe58b-188-247-203-233.serveousercontent.com"
       }
     }
   }
