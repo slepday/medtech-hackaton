@@ -149,6 +149,7 @@ npx eas-cli@latest build -p android --profile preview
 | Слоты | `GET /bookingavailability` | реальные окна и дни |
 | Запись | `POST /appointments` | реальная запись (cl_id) |
 | Отмена | `DELETE /appointments/{id}` | реализовано |
+| Перенос | `PATCH /appointments/{id}` | реализовано: новая дата и слот |
 | Записи пациента | `GET /journal?patient_id` | реальные, с услугами и врачом |
 | Расписание врача | `GET /journal?master_id&day` | реальные приёмы и пациенты |
 | Карточка | `GET /patients?id` | реальные поля |
