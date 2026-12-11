@@ -24,6 +24,7 @@ MyDoc — единое мобильное приложение для пацие
 ## 4. Ссылки
 
 - **GitHub:** https://github.com/slepday/medtech-hackaton
+- **Презентация:** `docs/MyDoc-pitch.pptx`
 - **Android (Expo Go):** ссылка `exp://…` из `npm run mobile:tunnel`
 - **Android (APK):** сборка EAS —
   https://expo.dev/accounts/pawsss/projects/mydoc/builds
