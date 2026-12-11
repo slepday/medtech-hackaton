@@ -37,8 +37,10 @@ export default function NotificationsScreen() {
       }));
     }
     const today = todayISO();
+    const nowHM = new Date().toTimeString().slice(0, 5);
     const reminders = appointments
-      .filter((a) => a.day >= today && a.status !== "cancelled" && a.status !== "no_show")
+      .filter((a) => a.status !== "cancelled" && a.status !== "no_show")
+      .filter((a) => a.day > today || (a.day === today && a.time_to >= nowHM))
       .slice(0, 5)
       .map((a, index) => ({
         id: `a-${a.id}`,
