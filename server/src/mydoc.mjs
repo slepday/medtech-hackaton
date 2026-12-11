@@ -56,40 +56,55 @@ export async function mydoc(path, { method = "GET", query, body, ttl = 0, timeou
   }
 
   const value = await enqueue(async () => {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const res = await fetch(url, {
-        method,
-        headers: {
-          Authorization: config.mydocToken,
-          Accept: "application/json",
-          ...(body ? { "Content-Type": "application/json" } : {}),
-        },
-        body: body ? JSON.stringify(body) : undefined,
-        signal: controller.signal,
-      });
-
-      const text = await res.text();
-      let json = null;
+    const attempt = async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
       try {
-        json = text ? JSON.parse(text) : null;
-      } catch {
-        throw new MyDocError("MyDoc вернул не-JSON ответ", 502, text.slice(0, 200));
-      }
+        const res = await fetch(url, {
+          method,
+          headers: {
+            Authorization: config.mydocToken,
+            Accept: "application/json",
+            ...(body ? { "Content-Type": "application/json" } : {}),
+          },
+          body: body ? JSON.stringify(body) : undefined,
+          signal: controller.signal,
+        });
 
-      if (res.status === 401) throw new MyDocError("MyDoc: неверный токен", 502, json);
-      if (res.status === 403) throw new MyDocError("MyDoc: нет прав на филиал", 403, json);
-      if (json?.IsSuccess === false) {
-        throw new MyDocError(json.Error || "MyDoc: ошибка запроса", 422, json);
+        const text = await res.text();
+        let json = null;
+        try {
+          json = text ? JSON.parse(text) : null;
+        } catch {
+          throw new MyDocError("MyDoc вернул не-JSON ответ", 502, text.slice(0, 200));
+        }
+
+        if (res.status === 401) throw new MyDocError("MyDoc: неверный токен", 502, json);
+        if (res.status === 403) throw new MyDocError("MyDoc: нет прав на филиал", 403, json);
+        if (res.status === 429) throw new MyDocError("MyDoc: превышен лимит запросов", 429, json);
+        if (res.status >= 500) throw new MyDocError(`MyDoc: ошибка ${res.status}`, 502, json);
+        if (json?.IsSuccess === false) {
+          throw new MyDocError(json.Error || "MyDoc: ошибка запроса", 422, json);
+        }
+        return json?.Data ?? null;
+      } finally {
+        clearTimeout(timer);
       }
-      return json?.Data ?? null;
+    };
+
+    try {
+      return await attempt();
     } catch (error) {
-      if (error.name === "AbortError") throw new MyDocError("MyDoc не ответил вовремя", 504);
-      if (error instanceof MyDocError) throw error;
-      throw new MyDocError("MyDoc: сеть недоступна", 502, String(error));
-    } finally {
-      clearTimeout(timer);
+      // повторяем только безопасные GET и только при перегрузке/сетевой ошибке
+      const retryable =
+        method === "GET" && [429, 502, 503, 504].includes(Number(error?.status));
+      if (!retryable) {
+        if (error?.name === "AbortError") throw new MyDocError("MyDoc не ответил вовремя", 504);
+        if (error instanceof MyDocError) throw error;
+        throw new MyDocError("MyDoc: сеть недоступна", 502, String(error));
+      }
+      await sleep(config.mydocMinIntervalMs);
+      return await attempt();
     }
   });
 
