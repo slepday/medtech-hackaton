@@ -41,6 +41,17 @@
     ],
     "experiments": {
       "typedRoutes": false
-    }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "49d848a7-08cc-47f8-80b5-6a60b8a0afea"
+      }
+    },
+    "owner": "pawsss"
   }
 }
