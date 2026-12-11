@@ -137,6 +137,16 @@ npx eas-cli@latest build -p android --profile preview
 
 Компьютер с Expo-туннелем и BFF должен оставаться включённым на время модерации 14 декабря.
 
+### Если телефон не видит сервер
+
+1. Телефон и компьютер — в одной Wi-Fi сети (для LAN-режима).
+2. Разрешить порт в брандмауэре Windows:
+   ```powershell
+   netsh advfirewall firewall add rule name="MyDoc BFF" dir=in action=allow protocol=TCP localport=8787
+   ```
+3. Проверить с телефона: `http://<IP-компьютера>:8787/health` должен вернуть `{"ok":true}`.
+4. Надёжнее — туннель: `scripts/tunnel.ps1`, тогда firewall не мешает.
+
 ---
 
 ## 5. Интеграция с API
