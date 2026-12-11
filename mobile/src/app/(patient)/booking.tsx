@@ -104,19 +104,26 @@ export default function BookingScreen() {
         {step === 1 ? (
           <>
             <T variant="h1">Выберите услугу</T>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space(2), paddingVertical: space(4) }}>
-              {clinics.map((clinic) => (
-                <Chip
-                  key={clinic.id}
-                  label={clinic.short_name}
-                  selected={clinic.id === branchId}
-                  onPress={() => {
-                    setBranchId(clinic.id);
-                    setServiceId(null);
-                    setDoctorId(null);
-                  }}
-                />
-              ))}
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.clinicTabs}>
+              {clinics.map((clinic) => {
+                const selected = clinic.id === branchId;
+                return (
+                  <Pressable
+                    key={clinic.id}
+                    onPress={() => {
+                      setBranchId(clinic.id);
+                      setServiceId(null);
+                      setDoctorId(null);
+                    }}
+                    style={styles.clinicTab}
+                  >
+                    <T variant="small" style={{ fontFamily: "Manrope_600SemiBold", color: selected ? colors.ink : colors.muted }}>
+                      {clinic.name}
+                    </T>
+                    <View style={[styles.clinicUnderline, selected && { backgroundColor: colors.primary }]} />
+                  </Pressable>
+                );
+              })}
             </ScrollView>
 
             {servicesQuery.isLoading ? <LoadingView label="Загружаем услуги" /> : null}
@@ -140,16 +147,12 @@ export default function BookingScreen() {
                         style={[styles.service, selected && styles.serviceSelected]}
                       >
                         <View style={{ flex: 1 }}>
-                          <T variant="h3" style={{ fontSize: 15 }}>{item.name}</T>
-                          <Row gap={2} style={{ marginTop: space(1.5) }}>
-                            <Clock size={13} color={colors.muted} strokeWidth={1.8} />
-                            <T variant="caption" tone="muted">{durationLabel(item.duration)}</T>
-                            <T variant="caption" tone="muted">·</T>
-                            <T variant="caption" tone="soft">{money(item.cost)}</T>
-                          </Row>
+                          <T variant="body" style={{ fontFamily: "Manrope_600SemiBold" }}>{item.name}</T>
+                          <T variant="caption" tone="muted" style={{ marginTop: 2 }}>{durationLabel(item.duration)}</T>
                         </View>
+                        <T variant="small" style={{ fontFamily: "Manrope_600SemiBold" }}>{money(item.cost)}</T>
                         <View style={[styles.radio, selected && styles.radioActive]}>
-                          {selected ? <Check size={13} color={colors.white} strokeWidth={3} /> : null}
+                          {selected ? <Check size={12} color={colors.white} strokeWidth={3} /> : null}
                         </View>
                       </Pressable>
                     );
@@ -341,21 +344,22 @@ const styles = StyleSheet.create({
   },
   progress: { flexDirection: "row", gap: space(1.5), paddingHorizontal: space(5) },
   progressBar: { flex: 1, height: 3, borderRadius: 2, backgroundColor: colors.line },
+  clinicTabs: { gap: space(6), paddingVertical: space(4) },
+  clinicTab: { paddingBottom: space(2), alignItems: "center" },
+  clinicUnderline: { height: 2, width: "100%", backgroundColor: "transparent", marginTop: space(2) },
   service: {
     flexDirection: "row",
     alignItems: "center",
     gap: space(3),
-    padding: space(4),
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
+    paddingVertical: space(4),
+    borderBottomWidth: 1,
+    borderBottomColor: colors.lineSoft,
   },
-  serviceSelected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
+  serviceSelected: { backgroundColor: colors.primarySoft },
   radio: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
+    width: 20,
+    height: 20,
+    borderRadius: 10,
     borderWidth: 1.5,
     borderColor: colors.line,
     alignItems: "center",
@@ -366,7 +370,7 @@ const styles = StyleSheet.create({
     width: 58,
     paddingVertical: space(2.5),
     alignItems: "center",
-    borderRadius: radius.md,
+    borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.line,
     backgroundColor: colors.surface,
@@ -383,17 +387,14 @@ const styles = StyleSheet.create({
   prep: {
     marginTop: space(4),
     padding: space(4),
-    borderRadius: radius.lg,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
-    borderColor: colors.line,
+    borderRadius: radius.sm,
+    backgroundColor: colors.surfaceWarm,
   },
   summary: {
     marginTop: space(5),
-    padding: space(5),
-    borderRadius: radius.xl,
-    backgroundColor: colors.surface,
-    borderWidth: 1,
+    paddingVertical: space(4),
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
     borderColor: colors.line,
   },
   footer: {
