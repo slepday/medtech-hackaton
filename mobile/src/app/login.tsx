@@ -1,7 +1,9 @@
 import { useState } from "react";
 import {
+  Alert,
   Image,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -13,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { ArrowRight, Eye, EyeOff, KeyRound, MessageCircle } from "lucide-react-native";
 import { useSession } from "@/lib/session";
+import { getApiBaseUrl, saveApiBaseUrl } from "@/lib/server";
 import { formatPhone } from "@/lib/format";
 import { Button, Notice, Row, Segmented, T } from "@/components/ui";
 import { colors, font, radius, space } from "@/theme";
@@ -42,6 +45,34 @@ export default function LoginScreen() {
   const [demoCode, setDemoCode] = useState<string | undefined>();
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [serverOpen, setServerOpen] = useState(false);
+  const [serverValue, setServerValue] = useState("");
+  const [serverError, setServerError] = useState<string | null>(null);
+  const [serverSaving, setServerSaving] = useState(false);
+
+  async function applyServer() {
+    let url = serverValue.trim();
+    if (!/^https?:\/\//i.test(url)) url = `https://${url}`;
+    try {
+      new URL(url);
+    } catch {
+      setServerError("Некорректный адрес");
+      return;
+    }
+    setServerSaving(true);
+    setServerError(null);
+    try {
+      const res = await fetch(`${url.replace(/\/+$/, "")}/health`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      await saveApiBaseUrl(url);
+      setServerOpen(false);
+      if (Platform.OS !== "web") Alert.alert("Готово", "Адрес сервера сохранён. Войдите снова.");
+    } catch (e: any) {
+      setServerError(`Сервер не отвечает: ${e.message || "ошибка сети"}`);
+    } finally {
+      setServerSaving(false);
+    }
+  }
 
   async function submit() {
     setError(null);
@@ -223,9 +254,51 @@ export default function LoginScreen() {
               МЦ доктора Аладинской · г. Петропавловск, ул. Интернациональная, 90{"\n"}
               +7 (7152) 500-999
             </T>
+
+            <Pressable
+              onPress={() => {
+                setServerValue(getApiBaseUrl());
+                setServerError(null);
+                setServerOpen(true);
+              }}
+              style={{ marginTop: space(4) }}
+            >
+              <T variant="caption" tone="muted">
+                Сервер: {getApiBaseUrl().replace(/^https?:\/\//, "")} · <T variant="caption" tone="primary">изменить</T>
+              </T>
+            </Pressable>
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
+
+      <Modal visible={serverOpen} transparent animationType="fade" onRequestClose={() => setServerOpen(false)}>
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <T variant="h3">Адрес сервера</T>
+            <T variant="caption" tone="muted" style={{ marginTop: space(2), lineHeight: 16 }}>
+              Например, https://mydoc-bff.onrender.com или адрес туннеля.
+            </T>
+            <TextInput
+              style={styles.modalInput}
+              value={serverValue}
+              onChangeText={setServerValue}
+              autoCapitalize="none"
+              autoCorrect={false}
+              placeholder="https://…"
+              placeholderTextColor={colors.faint}
+            />
+            {serverError ? (
+              <View style={{ marginTop: space(3) }}>
+                <Notice text={serverError} tone="danger" />
+              </View>
+            ) : null}
+            <Row gap={2} justify="flex-end" style={{ marginTop: space(4) }}>
+              <Button title="Отмена" variant="secondary" compact onPress={() => setServerOpen(false)} />
+              <Button title="Сохранить" compact loading={serverSaving} onPress={() => void applyServer()} />
+            </Row>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -274,5 +347,27 @@ const styles = StyleSheet.create({
     paddingVertical: space(2.5),
     borderBottomWidth: 1,
     borderBottomColor: colors.lineSoft,
+  },
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: colors.overlay,
+    justifyContent: "center",
+    paddingHorizontal: space(5),
+  },
+  modalCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radius.md,
+    padding: space(5),
+  },
+  modalInput: {
+    marginTop: space(4),
+    minHeight: 50,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.sm,
+    paddingHorizontal: space(4),
+    fontFamily: font.medium,
+    fontSize: 15,
+    color: colors.ink,
   },
 });

@@ -1,14 +1,4 @@
-import Constants from "expo-constants";
-
-function resolveBaseUrl() {
-  const fromEnv = process.env.EXPO_PUBLIC_API_URL;
-  if (fromEnv) return fromEnv.replace(/\/+$/, "");
-  const host = Constants.expoConfig?.hostUri?.split(":")[0];
-  if (host) return `http://${host}:8787`;
-  return "http://localhost:8787";
-}
-
-export const API_BASE_URL = resolveBaseUrl();
+import { getApiBaseUrl } from "./server";
 
 let authToken: string | null = null;
 
@@ -37,8 +27,9 @@ type Options = {
 
 export async function api<T>(path: string, options: Options = {}): Promise<T> {
   const { method = "GET", body, query, timeoutMs = 30000 } = options;
+  const base = getApiBaseUrl();
 
-  let url = API_BASE_URL + path;
+  let url = base + path;
   if (query) {
     const qs = new URLSearchParams();
     for (const [key, value] of Object.entries(query)) {
@@ -79,7 +70,7 @@ export async function api<T>(path: string, options: Options = {}): Promise<T> {
   } catch (error: any) {
     if (error instanceof ApiError) throw error;
     if (error?.name === "AbortError") throw new ApiError("Сервер не отвечает, проверьте сеть", 504, "timeout");
-    throw new ApiError(`Нет связи с сервером (${API_BASE_URL})`, 0, "network");
+    throw new ApiError(`Нет связи с сервером (${base})`, 0, "network");
   } finally {
     clearTimeout(timer);
   }

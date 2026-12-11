@@ -1,7 +1,7 @@
 import { Linking, Pressable, StyleSheet, View } from "react-native";
 import { useRouter } from "expo-router";
 import { ChevronLeft, ExternalLink } from "lucide-react-native";
-import { API_BASE_URL } from "@/lib/api";
+import { getApiBaseUrl } from "@/lib/server";
 import { Row, Screen, T } from "@/components/ui";
 import { colors, space } from "@/theme";
 
@@ -59,7 +59,7 @@ export default function AboutAppScreen() {
         <T variant="label" tone="muted">Технологии</T>
         <T variant="small" style={styles.item}>Expo SDK 58 · React Native · TypeScript</T>
         <T variant="small" style={styles.item}>Fastify · node:sqlite · API MyDoc v1.1</T>
-        <T variant="caption" tone="muted" style={{ marginTop: space(2) }}>Сервер: {API_BASE_URL}</T>
+        <T variant="caption" tone="muted" style={{ marginTop: space(2) }}>Сервер: {getApiBaseUrl()}</T>
       </View>
 
       <Pressable

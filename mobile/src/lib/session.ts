@@ -2,6 +2,7 @@ import { create } from "zustand";
 import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { api, setApiToken } from "./api";
+import { loadApiBaseUrl } from "./server";
 import type { Role, User } from "./types";
 
 const STORAGE_KEY = "mydoc.session.v1";
@@ -60,6 +61,7 @@ export const useSession = create<SessionState>((set, get) => ({
   loading: false,
 
   async bootstrap() {
+    await loadApiBaseUrl();
     const persisted = await readPersisted();
     if (!persisted?.token) {
       set({ ready: true });
