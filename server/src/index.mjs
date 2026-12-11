@@ -152,8 +152,12 @@ app.get("/api/clinics/:branchId/staff", async (request) => {
   return { staff: await domain.staffFor(Number(request.params.branchId), serviceIds) };
 });
 
-app.get("/api/clinics/:branchId/slots", async (request) => {
+app.get("/api/clinics/:branchId/reviews", async (request) => {
   sessionFrom(request);
+  return { reviews: await domain.reviewsFor(Number(request.params.branchId)) };
+});
+
+app.get("/api/clinics/:branchId/slots", async (request) => {  sessionFrom(request);
   const serviceIds = String(request.query.serviceIds || "")
     .split(",")
     .map(Number)

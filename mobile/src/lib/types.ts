@@ -71,6 +71,14 @@ export type Appointment = {
   total_cost: number;
 };
 
+export type Review = {
+  id: number;
+  client_name: string;
+  stars: number;
+  date: string;
+  review: string;
+};
+
 export type Visit = {
   id: number;
   date: string;

@@ -25,7 +25,8 @@ MyDoc — единое мобильное приложение для пацие
 
 - **GitHub:** https://github.com/slepday/medtech-hackaton
 - **Android (Expo Go):** ссылка `exp://…` из `npm run mobile:tunnel`
-- **Android (APK):** ссылка из EAS Build (см. ниже)
+- **Android (APK):** сборка EAS —
+  https://expo.dev/accounts/pawsss/projects/mydoc/builds
 - **iOS (Expo Go):** та же `exp://…` ссылка, открывается на iPhone
 
 Ссылку `exp://` нужно сгенерировать перед отправкой формы и держать туннель включённым

@@ -464,8 +464,39 @@ export async function doctorPatients({ branchId, query }) {
   return (list || []).map((p) => ({ id: p.id, fio: p.fio, phone: p.phone, iin: p.iin, dob: dobISO(p.dob) }));
 }
 
-export async function bonusesFor({ branchId }) {
-  const data = demo.bonuses[Number(branchId)] || { balance: 0, history: [] };
+export async function reviewsFor(branchId) {
+  if (isDemoMode()) {
+    return [
+      {
+        id: 1,
+        client_name: "Айгуль С.",
+        stars: 5,
+        date: "2026-12-10",
+        review: "Внимательный врач, всё объяснил, записали быстро.",
+      },
+      {
+        id: 2,
+        client_name: "Дмитрий К.",
+        stars: 5,
+        date: "2026-12-08",
+        review: "УЗИ сделали вовремя, чисто и спокойно.",
+      },
+    ];
+  }
+  const list = await mydoc("/reviews", {
+    query: { branch_id: branchId, status: 1, limit: 30 },
+    ttl: ttl.seeing,
+  });
+  return (list || []).map((r) => ({
+    id: r.id,
+    client_name: r.client_name || "Пациент",
+    stars: r.stars,
+    date: dayFromTs(r.day_added),
+    review: r.review || "",
+  }));
+}
+
+export async function bonusesFor({ branchId }) {  const data = demo.bonuses[Number(branchId)] || { balance: 0, history: [] };
   return { ...data, branch_id: Number(branchId) };
 }
 

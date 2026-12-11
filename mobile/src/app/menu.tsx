@@ -19,6 +19,7 @@ export default function MenuScreen() {
     { title: "Записаться к врачу", href: "/(patient)/booking" },
     { title: "Услуги и цены", href: "/services" },
     { title: "Врачи", href: "/doctors" },
+    { title: "Отзывы", href: "/reviews" },
     { title: "Мои записи", href: "/(patient)/(tabs)/appointments" },
     { title: "Документы и протоколы", href: "/(patient)/(tabs)/records" },
     { title: "Бонусы и платежи", href: "/(patient)/(tabs)/profile" },

@@ -10,6 +10,7 @@ import type {
   PatientSummary,
   Payment,
   RecordItem,
+  Review,
   Service,
   SlotsResponse,
   Template,
@@ -143,6 +144,14 @@ export function useVisit(id: number) {
     queryKey: ["visit", id],
     queryFn: () => api<{ visit: Visit }>(`/api/patient/visits/${id}`),
     enabled: Boolean(id),
+  });
+}
+
+export function useReviews(branchId: number | null) {
+  return useQuery({
+    queryKey: ["reviews", branchId],
+    queryFn: () => api<{ reviews: Review[] }>(`/api/clinics/${branchId}/reviews`),
+    enabled: Boolean(branchId),
   });
 }
 
