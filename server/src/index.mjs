@@ -337,6 +337,30 @@ app.get("/api/doctor/templates/:id", async (request) => {
   return { template };
 });
 
+app.get("/api/doctor/records/:id", async (request) => {
+  requireRole(request, "doctor");
+  const record = store.getRecord(Number(request.params.id));
+  if (!record) throw new HttpError(404, "Документ не найден");
+  return { record };
+});
+
+app.put("/api/doctor/protocols/:id", async (request) => {
+  const { user } = requireRole(request, "doctor");
+  const { title, payload, templateId } = request.body || {};
+  const existing = store.getRecord(Number(request.params.id));
+  if (!existing) throw new HttpError(404, "Протокол не найден");
+  const template = domain.templateById(templateId || existing.templateId);
+  const missing = (template?.sections || [])
+    .filter((s) => s.required && !String(payload?.[s.key] || "").trim())
+    .map((s) => s.label);
+  if (missing.length) throw new HttpError(422, `Заполните обязательные поля: ${missing.join(", ")}`);
+  const record = store.updateProtocol(Number(request.params.id), {
+    title: title || existing.title,
+    payload,
+  });
+  return { record, author: user.fullname, note: "Изменения сохранены в BFF." };
+});
+
 app.post("/api/doctor/protocols", async (request) => {
   const { user } = requireRole(request, "doctor");
   const { patientId, branchId, appointmentId, templateId, title, payload } = request.body || {};

@@ -96,6 +96,58 @@ export const templates = [
       { key: "valid_until", label: "Действительна до", type: "text", required: false },
     ],
   },
+  {
+    id: "tpl-cardio",
+    name: "Консультация кардиолога",
+    specialty: "Кардиология",
+    branch_id: 2,
+    sections: [
+      { key: "complaints", label: "Жалобы", type: "textarea", required: true },
+      { key: "anamnesis", label: "Анамнез", type: "textarea", required: true },
+      { key: "exam", label: "Объективный статус, АД, пульс", type: "textarea", required: true },
+      { key: "ecg", label: "ЭКГ и обследования", type: "textarea", required: false },
+      { key: "diagnosis", label: "Диагноз", type: "text", required: true },
+      { key: "prescriptions", label: "Назначения", type: "textarea", required: true },
+    ],
+  },
+  {
+    id: "tpl-pediatr",
+    name: "Осмотр педиатра",
+    specialty: "Педиатрия",
+    branch_id: 2,
+    sections: [
+      { key: "complaints", label: "Жалобы", type: "textarea", required: true },
+      { key: "anamnesis", label: "Анамнез", type: "textarea", required: true },
+      { key: "exam", label: "Осмотр, вес и рост", type: "textarea", required: true },
+      { key: "diagnosis", label: "Диагноз", type: "text", required: true },
+      { key: "prescriptions", label: "Назначения", type: "textarea", required: true },
+      { key: "recommendations", label: "Рекомендации родителям", type: "textarea", required: false },
+    ],
+  },
+  {
+    id: "tpl-neuro",
+    name: "Консультация невролога",
+    specialty: "Неврология",
+    branch_id: 2,
+    sections: [
+      { key: "complaints", label: "Жалобы", type: "textarea", required: true },
+      { key: "status", label: "Неврологический статус", type: "textarea", required: true },
+      { key: "diagnosis", label: "Диагноз", type: "text", required: true },
+      { key: "prescriptions", label: "Назначения", type: "textarea", required: true },
+    ],
+  },
+  {
+    id: "tpl-ent",
+    name: "Осмотр ЛОР",
+    specialty: "Оториноларингология",
+    branch_id: 2,
+    sections: [
+      { key: "complaints", label: "Жалобы", type: "textarea", required: true },
+      { key: "exam", label: "Осмотр ЛОР-органов", type: "textarea", required: true },
+      { key: "diagnosis", label: "Диагноз", type: "text", required: true },
+      { key: "prescriptions", label: "Назначения", type: "textarea", required: true },
+    ],
+  },
 ];
 
 export const bonuses = {

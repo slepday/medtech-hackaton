@@ -348,6 +348,13 @@ export function saveProtocol({ patientId, branchId, appointmentId, templateId, t
   return getRecord(Number(info.lastInsertRowid));
 }
 
+export function updateProtocol(id, { title, payload }) {
+  db.prepare(
+    "UPDATE records SET title = ?, payload = ? WHERE id = ? AND type = 'protocol'",
+  ).run(title, JSON.stringify(payload || {}), id);
+  return getRecord(id);
+}
+
 export function saveOtp(phone, code, ttlMs) {
   db.prepare(
     `INSERT INTO otp_codes (phone, code, expires_at, attempts) VALUES (?, ?, ?, 0)

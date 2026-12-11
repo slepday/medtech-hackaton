@@ -206,6 +206,30 @@ export function useTemplates(branchId: number | null) {
   });
 }
 
+export function useDoctorRecord(id: number | null) {
+  return useQuery({
+    queryKey: ["doctor-record", id],
+    queryFn: () => api<{ record: RecordItem }>(`/api/doctor/records/${id}`),
+    enabled: Boolean(id),
+  });
+}
+
+export function useUpdateProtocol() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id: number; templateId: string; title: string; payload: Record<string, string> }) =>
+      api<{ record: RecordItem; note: string }>(`/api/doctor/protocols/${input.id}`, {
+        method: "PUT",
+        body: { templateId: input.templateId, title: input.title, payload: input.payload },
+      }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ["patient-card"] });
+      void qc.invalidateQueries({ queryKey: ["records"] });
+      void qc.invalidateQueries({ queryKey: ["doctor-record"] });
+    },
+  });
+}
+
 export function useTemplate(id: string | null) {
   return useQuery({
     queryKey: ["template", id],

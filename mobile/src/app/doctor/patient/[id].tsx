@@ -5,7 +5,7 @@ import { ChevronDown, ChevronLeft, ChevronUp, FilePlus2, Stethoscope } from "luc
 import { usePatientCard, useTemplates } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { dayLabel, formatDate } from "@/lib/format";
-import { Avatar, Badge, Card, Divider, EmptyState, ErrorView, LoadingView, Notice, Row, Screen, Segmented, T } from "@/components/ui";
+import { Avatar, Badge, Button, Card, Divider, EmptyState, ErrorView, LoadingView, Notice, Row, Screen, Segmented, T } from "@/components/ui";
 import { colors, radius, space } from "@/theme";
 
 export default function DoctorPatientCard() {
@@ -190,6 +190,25 @@ export default function DoctorPatientCard() {
                           </View>
                         ))
                       : null}
+                    {open && record.type === "protocol" && record.templateId ? (
+                      <Button
+                        title="Редактировать протокол"
+                        variant="secondary"
+                        compact
+                        onPress={() =>
+                          router.push({
+                            pathname: "/doctor/protocol",
+                            params: {
+                              patientId: String(patient.id),
+                              branchId: String(branchId || ""),
+                              templateId: record.templateId as string,
+                              recordId: String(record.id),
+                            },
+                          })
+                        }
+                        style={{ marginTop: space(3) }}
+                      />
+                    ) : null}
                   </Card>
                 </Pressable>
               );

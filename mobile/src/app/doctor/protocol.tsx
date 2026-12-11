@@ -1,9 +1,9 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Alert, Platform, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Check } from "lucide-react-native";
-import { usePatientCard, useSaveProtocol, useTemplate } from "@/lib/hooks";
+import { useDoctorRecord, usePatientCard, useSaveProtocol, useTemplate, useUpdateProtocol } from "@/lib/hooks";
 import { useSession } from "@/lib/session";
 import { Badge, Button, Card, ErrorView, LoadingView, Notice, Row, T } from "@/components/ui";
 import { colors, font, radius, space } from "@/theme";
@@ -11,21 +11,29 @@ import { colors, font, radius, space } from "@/theme";
 export default function ProtocolScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const { patientId, branchId, appointmentId, templateId } = useLocalSearchParams<{
+  const { patientId, branchId, appointmentId, templateId, recordId } = useLocalSearchParams<{
     patientId: string;
     branchId: string;
     appointmentId?: string;
     templateId: string;
+    recordId?: string;
   }>();
   const user = useSession((s) => s.user);
 
   const templateQuery = useTemplate(templateId || null);
   const patientQuery = usePatientCard(Number(patientId), Number(branchId));
   const saveMutation = useSaveProtocol();
+  const updateMutation = useUpdateProtocol();
+  const recordQuery = useDoctorRecord(recordId ? Number(recordId) : null);
 
   const template = templateQuery.data?.template;
   const patient = patientQuery.data?.patient;
   const [values, setValues] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    const payload = recordQuery.data?.record?.payload;
+    if (payload) setValues(payload);
+  }, [recordQuery.data]);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const filled = useMemo(
@@ -50,19 +58,26 @@ export default function ProtocolScreen() {
       return;
     }
     try {
-      const result = await saveMutation.mutateAsync({
-        patientId: Number(patientId),
-        branchId: Number(branchId),
-        appointmentId: appointmentId ? Number(appointmentId) : null,
-        templateId: template.id,
-        title: `${template.name} — ${patient?.fio || "пациент"}`,
-        payload: values,
-      });
+      const result = recordId
+        ? await updateMutation.mutateAsync({
+            id: Number(recordId),
+            templateId: template.id,
+            title: recordQuery.data?.record?.title || `${template.name} — ${patient?.fio || "пациент"}`,
+            payload: values,
+          })
+        : await saveMutation.mutateAsync({
+            patientId: Number(patientId),
+            branchId: Number(branchId),
+            appointmentId: appointmentId ? Number(appointmentId) : null,
+            templateId: template.id,
+            title: `${template.name} — ${patient?.fio || "пациент"}`,
+            payload: values,
+          });
       if (Platform.OS === "web") {
         router.back();
         return;
       }
-      Alert.alert("Протокол сохранён", result.note, [{ text: "К карточке", onPress: () => router.back() }]);
+      Alert.alert(recordId ? "Протокол обновлён" : "Протокол сохранён", result.note, [{ text: "К карточке", onPress: () => router.back() }]);
     } catch (error: any) {
       if (Platform.OS !== "web") Alert.alert("Не удалось сохранить", error.message);
     }
@@ -88,7 +103,7 @@ export default function ProtocolScreen() {
       <View style={styles.header}>
         <View style={{ flex: 1 }}>
           <T variant="caption" tone="muted">{template.specialty}</T>
-          <T variant="h2" style={{ marginTop: 2 }}>{template.name}</T>
+          <T variant="h2" style={{ marginTop: 2 }}>{recordId ? "Редактирование протокола" : template.name}</T>
         </View>
         <Badge label={`${filled}/${template.sections.length}`} tone="primary" />
       </View>
@@ -135,7 +150,7 @@ export default function ProtocolScreen() {
 
       <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, space(4)) }]}>
         <Button title="Отмена" variant="ghost" compact onPress={() => router.back()} style={{ flex: 1 }} />
-        <Button title="Сохранить" icon={Check} loading={saveMutation.isPending} onPress={() => void save()} style={{ flex: 2 }} />
+        <Button title="Сохранить" icon={Check} loading={saveMutation.isPending || updateMutation.isPending} onPress={() => void save()} style={{ flex: 2 }} />
       </View>
     </SafeAreaView>
   );
