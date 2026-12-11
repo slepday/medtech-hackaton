@@ -5,7 +5,19 @@ import { useSession } from "@/lib/session";
 import { API_BASE_URL } from "@/lib/api";
 import { useBonuses, useClinics, usePayments } from "@/lib/hooks";
 import { formatDate, money } from "@/lib/format";
-import { Avatar, Badge, Button, Card, Divider, EmptyState, ListRow, Notice, Row, Screen, T } from "@/components/ui";
+import {
+  Avatar,
+  Badge,
+  Button,
+  Divider,
+  EmptyState,
+  ListRow,
+  Notice,
+  Row,
+  Screen,
+  SectionHeader,
+  T,
+} from "@/components/ui";
 import { colors, space } from "@/theme";
 
 export default function ProfileScreen() {
@@ -40,84 +52,79 @@ export default function ProfileScreen() {
     >
       <T variant="h1" style={{ paddingTop: space(4) }}>Профиль</T>
 
-      <Card style={{ marginTop: space(4) }}>
-        <Row gap={3}>
-          <Avatar name={user?.fullname || "Пациент"} size={54} />
-          <View style={{ flex: 1 }}>
-            <T variant="h3">{user?.fullname}</T>
-            <T variant="caption" tone="muted" style={{ marginTop: 2 }}>{user?.phone}</T>
-            <View style={{ marginTop: space(2) }}>
-              <Badge label="Пациент" tone="primary" />
-            </View>
-          </View>
-        </Row>
-        <Divider />
-        <Row justify="space-between" style={{ paddingVertical: space(1) }}>
+      <Row gap={3} style={{ marginTop: space(5) }}>
+        <Avatar name={user?.fullname || "Пациент"} size={56} />
+        <View style={{ flex: 1 }}>
+          <T variant="h3">{user?.fullname}</T>
+          <T variant="caption" tone="muted" style={{ marginTop: 2 }}>{user?.phone}</T>
+        </View>
+        <Badge label="Пациент" tone="primary" />
+      </Row>
+
+      <View style={{ marginTop: space(4) }}>
+        <Row justify="space-between" style={styles.dataRow}>
           <T variant="small" tone="muted">ИИН</T>
           <T variant="small">{user?.iin || "—"}</T>
         </Row>
-        <Row justify="space-between" style={{ paddingVertical: space(1) }}>
+        <Row justify="space-between" style={styles.dataRow}>
           <T variant="small" tone="muted">Карта пациента</T>
           <T variant="small">#{user?.patientId ?? "—"}</T>
         </Row>
-      </Card>
-
-      {hasDoctor ? (
-        <Card style={{ marginTop: space(3) }}>
-          <Row gap={3}>
-            <View style={styles.icon}>
-              <Repeat size={20} color={colors.primary} strokeWidth={1.9} />
-            </View>
-            <View style={{ flex: 1 }}>
-              <T variant="h3" style={{ fontSize: 15 }}>Кабинет врача</T>
-              <T variant="caption" tone="muted">Доступен по вашей роли</T>
-            </View>
-            <Button
-              title="Перейти"
-              compact
-              variant="secondary"
-              onPress={async () => {
-                try {
-                  await switchRole("doctor");
-                  router.replace("/doctor");
-                } catch (e: any) {
-                  if (Platform.OS !== "web") Alert.alert("Ошибка", e.message);
-                }
-              }}
-            />
-          </Row>
-        </Card>
-      ) : null}
-
-      <T variant="h2" style={{ marginTop: space(6), marginBottom: space(3) }}>Клиники</T>
-      <View style={{ gap: space(2) }}>
-        {clinics.map((clinic) => {
-          const selected = clinic.id === activeBranchId;
-          return (
-            <Card key={clinic.id} onPress={() => setActiveBranch(clinic.id)} style={selected ? styles.selected : undefined}>
-              <Row justify="space-between">
-                <View style={{ flex: 1 }}>
-                  <T variant="h3" style={{ fontSize: 15 }}>{clinic.name}</T>
-                  <T variant="caption" tone="muted" style={{ marginTop: 2 }}>{clinic.address}</T>
-                </View>
-                {selected ? <Badge label="выбрана" tone="primary" /> : null}
-              </Row>
-            </Card>
-          );
-        })}
       </View>
 
-      <T variant="h2" style={{ marginTop: space(6), marginBottom: space(3) }}>Бонусы</T>
-      <Card>
-        <Row justify="space-between">
-          <View>
-            <T variant="caption" tone="muted">Доступно</T>
-            <T variant="h1" tone="primary" style={{ marginTop: space(1) }}>{money(bonuses?.balance ?? 0)}</T>
-          </View>
-          <Badge label="бонусная программа" tone="wheat" />
+      {hasDoctor ? (
+        <Row justify="space-between" style={[styles.dataRow, { marginTop: space(3) }]}>
+          <Row gap={2}>
+            <Repeat size={16} color={colors.primary} strokeWidth={1.8} />
+            <T variant="small">Кабинет врача доступен</T>
+          </Row>
+          <Button
+            title="Перейти"
+            compact
+            variant="secondary"
+            onPress={async () => {
+              try {
+                await switchRole("doctor");
+                router.replace("/doctor");
+              } catch (e: any) {
+                if (Platform.OS !== "web") Alert.alert("Ошибка", e.message);
+              }
+            }}
+          />
         </Row>
+      ) : null}
+
+      <SectionHeader title="Клиники" />
+      {clinics.map((clinic) => {
+        const selected = clinic.id === activeBranchId;
+        return (
+          <View key={clinic.id} style={styles.clinicRow}>
+            <View style={{ flex: 1 }}>
+              <T variant="body">{clinic.name}</T>
+              <T variant="caption" tone="muted" style={{ marginTop: 2 }}>{clinic.address}</T>
+            </View>
+            {selected ? (
+              <T variant="caption" tone="primary">выбрана</T>
+            ) : (
+              <T variant="caption" tone="muted" onPress={() => setActiveBranch(clinic.id)}>выбрать</T>
+            )}
+          </View>
+        );
+      })}
+
+      <SectionHeader title="Бонусы" />
+      <Row justify="space-between" align="flex-end">
+        <View>
+          <T variant="caption" tone="muted">Доступно</T>
+          <T variant="display" tone="primary" style={{ marginTop: 2 }}>{money(bonuses?.balance ?? 0)}</T>
+        </View>
+        {bonuses?.expires_at ? (
+          <T variant="caption" tone="muted">до {bonuses.expires_at}</T>
+        ) : null}
+      </Row>
+      <View style={{ marginTop: space(2) }}>
         {(bonuses?.history || []).map((item) => (
-          <Row key={item.id} justify="space-between" style={{ paddingVertical: space(2) }}>
+          <Row key={item.id} justify="space-between" style={styles.dataRow}>
             <View style={{ flex: 1 }}>
               <T variant="small">{item.title}</T>
               <T variant="caption" tone="muted">{formatDate(item.date)}</T>
@@ -127,52 +134,46 @@ export default function ProfileScreen() {
             </T>
           </Row>
         ))}
-        {!bonuses?.history?.length ? (
-          <T variant="caption" tone="muted" style={{ marginTop: space(3) }}>История операций пуста</T>
-        ) : null}
-      </Card>
-
-      <T variant="h2" style={{ marginTop: space(6), marginBottom: space(3) }}>Платежи</T>
-      <Card padded={false}>
-        {payments.length === 0 ? (
-          <View style={{ padding: space(4) }}>
-            <T variant="small" tone="muted">Оплата производится на приёме в клинике.</T>
-          </View>
-        ) : (
-          payments.slice(0, 5).map((payment, i) => (
-            <View key={payment.id} style={[styles.payment, i > 0 && styles.paymentBorder]}>
-              <View style={{ flex: 1 }}>
-                <T variant="small" numberOfLines={1}>{payment.title}</T>
-                <T variant="caption" tone="muted">{formatDate(payment.date)}</T>
-              </View>
-              <View style={{ alignItems: "flex-end" }}>
-                <T variant="small">{money(payment.amount)}</T>
-                <Badge label={payment.status === "paid" ? "оплачено" : "ожидает"} tone={payment.status === "paid" ? "success" : "wheat"} />
-              </View>
-            </View>
-          ))
-        )}
-      </Card>
-
-      <T variant="h2" style={{ marginTop: space(6), marginBottom: space(3) }}>Настройки</T>
-      <Card padded={false}>
-        <ListRow
-          icon={ShieldCheck}
-          title="Безопасность"
-          subtitle="Токен клиники хранится на сервере"
-          onPress={() => {
-            if (Platform.OS !== "web") {
-              Alert.alert("Безопасность", "Сессия хранится в защищённом хранилище устройства. Токен MyDoc в приложение не попадает.");
-            }
-          }}
-        />
-        <ListRow icon={LogOut} title="Выйти" onPress={() => void logout()} last />
-      </Card>
-
-      <View style={{ marginTop: space(5) }}>
-        <Notice text="Данные предоставлены клиникой. Приложение не заменяет консультацию врача." tone="sky" />
       </View>
 
+      <SectionHeader title="Платежи" />
+      {payments.length === 0 ? (
+        <T variant="small" tone="muted" style={{ marginTop: space(2) }}>
+          Оплата производится на приёме в клинике.
+        </T>
+      ) : (
+        payments.slice(0, 5).map((payment) => (
+          <Row key={payment.id} justify="space-between" style={styles.dataRow}>
+            <View style={{ flex: 1 }}>
+              <T variant="small" numberOfLines={1}>{payment.title}</T>
+              <T variant="caption" tone="muted">{formatDate(payment.date)}</T>
+            </View>
+            <View style={{ alignItems: "flex-end" }}>
+              <T variant="small">{money(payment.amount)}</T>
+              <T variant="caption" tone={payment.status === "paid" ? "success" : "muted"}>
+                {payment.status === "paid" ? "оплачено" : "ожидает"}
+              </T>
+            </View>
+          </Row>
+        ))
+      )}
+
+      <SectionHeader title="Настройки" />
+      <ListRow
+        icon={ShieldCheck}
+        title="Безопасность"
+        subtitle="Токен клиники хранится на сервере"
+        onPress={() => {
+          if (Platform.OS !== "web") {
+            Alert.alert("Безопасность", "Сессия хранится в защищённом хранилище устройства. Токен MyDoc в приложение не попадает.");
+          }
+        }}
+      />
+      <ListRow icon={LogOut} title="Выйти" onPress={() => void logout()} last />
+
+      <View style={{ marginTop: space(6) }}>
+        <Notice text="Данные предоставлены клиникой. Приложение не заменяет консультацию врача." tone="sky" />
+      </View>
       <T variant="caption" tone="muted" style={{ marginTop: space(4), textAlign: "center" }}>
         Сервер: {API_BASE_URL}
       </T>
@@ -181,15 +182,17 @@ export default function ProfileScreen() {
 }
 
 const styles = StyleSheet.create({
-  icon: {
-    width: 42,
-    height: 42,
-    borderRadius: 13,
-    backgroundColor: colors.primarySoft,
-    alignItems: "center",
-    justifyContent: "center",
+  dataRow: {
+    paddingVertical: space(3.5),
+    borderBottomWidth: 1,
+    borderBottomColor: colors.lineSoft,
   },
-  selected: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
-  payment: { flexDirection: "row", alignItems: "center", padding: space(4), gap: space(3) },
-  paymentBorder: { borderTopWidth: 1, borderTopColor: colors.lineSoft },
+  clinicRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space(3),
+    paddingVertical: space(4),
+    borderBottomWidth: 1,
+    borderBottomColor: colors.lineSoft,
+  },
 });
