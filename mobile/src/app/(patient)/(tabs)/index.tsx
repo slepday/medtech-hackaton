@@ -110,7 +110,7 @@ export default function PatientHome() {
           </Row>
           {prep ? (
             <View style={styles.prepInline}>
-              <T variant="caption" tone="primary">Подготовка · {prep.title}</T>
+              <T variant="caption" tone="primary">{prep.title}</T>
               <T variant="caption" tone="muted" numberOfLines={2} style={{ marginTop: 2 }}>
                 • {prep.items[0]}
               </T>
