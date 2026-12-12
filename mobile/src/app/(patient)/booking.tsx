@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { ArrowRight, Check, ChevronLeft, Clock, Star } from "lucide-react-native";
 import { useSession } from "@/lib/session";
 import { useClinics, useCreateAppointment, useServices, useSlots, useStaff } from "@/lib/hooks";
@@ -13,13 +13,17 @@ import { colors, font, radius, space } from "@/theme";
 export default function BookingScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const params = useLocalSearchParams<{ serviceId?: string; masterId?: string; branchId?: string }>();
   const activeBranchId = useSession((s) => s.activeBranchId);
   const setActiveBranch = useSession((s) => s.setActiveBranch);
 
-  const [step, setStep] = useState(1);
-  const [branchId, setBranchId] = useState<number | null>(activeBranchId);
-  const [serviceId, setServiceId] = useState<number | null>(null);
-  const [doctorId, setDoctorId] = useState<number | null>(null);
+  const initialService = params.serviceId ? Number(params.serviceId) : null;
+  const initialDoctor = params.masterId ? Number(params.masterId) : null;
+
+  const [step, setStep] = useState(initialService ? 2 : 1);
+  const [branchId, setBranchId] = useState<number | null>(params.branchId ? Number(params.branchId) : activeBranchId);
+  const [serviceId, setServiceId] = useState<number | null>(initialService);
+  const [doctorId, setDoctorId] = useState<number | null>(initialDoctor);
   const [date, setDate] = useState<string | undefined>();
   const [slot, setSlot] = useState<string | null>(null);
 

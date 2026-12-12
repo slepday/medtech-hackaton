@@ -38,6 +38,27 @@ export default function DoctorPatientCard() {
   const patient = card.patient!;
   const templates = templatesQuery.data?.templates || [];
 
+  const lastProtocol = card.records.find((r) => r.type === "protocol" && r.payload);
+  const lastVisit = card.visits[0] || null;
+  const visitField = (keys: string[]) => {
+    for (const group of lastVisit?.groups || []) {
+      for (const field of group.fields) {
+        const label = field.label.toLowerCase();
+        if (keys.some((k) => label.includes(k))) return field.value;
+      }
+    }
+    return "";
+  };
+  const diagnosis =
+    (lastProtocol?.payload?.diagnosis as string) ||
+    (lastProtocol?.payload?.conclusion as string) ||
+    visitField(["диагноз", "заключен"]);
+  const prescriptions =
+    (lastProtocol?.payload?.prescriptions as string) ||
+    (lastProtocol?.payload?.recommendations as string) ||
+    visitField(["лечен", "назнач", "рекоменд"]);
+  const lastDate = lastProtocol?.date || lastVisit?.date;
+
   function openProtocol(templateId: string) {
     router.push({
       pathname: "/doctor/protocol",
@@ -83,6 +104,30 @@ export default function DoctorPatientCard() {
           <T variant="small" style={{ maxWidth: "62%", textAlign: "right" }}>{patient.address || "—"}</T>
         </Row>
       </Card>
+
+      <View style={styles.summary}>
+        <T variant="label" tone="muted">Перед приёмом</T>
+        {lastDate ? (
+          <T variant="caption" tone="muted" style={{ marginTop: space(2) }}>
+            Последний документ: {formatDate(lastDate)}
+          </T>
+        ) : null}
+        {diagnosis ? (
+          <View style={{ marginTop: space(3) }}>
+            <T variant="caption" tone="muted">Диагноз</T>
+            <T variant="small" numberOfLines={2} style={{ marginTop: 2 }}>{diagnosis}</T>
+          </View>
+        ) : null}
+        {prescriptions ? (
+          <View style={{ marginTop: space(3) }}>
+            <T variant="caption" tone="muted">Назначения</T>
+            <T variant="small" numberOfLines={3} style={{ marginTop: 2 }}>{prescriptions}</T>
+          </View>
+        ) : null}
+        {!diagnosis && !prescriptions ? (
+          <T variant="small" tone="muted" style={{ marginTop: space(2) }}>Сохранённых протоколов пока нет</T>
+        ) : null}
+      </View>
 
       <T variant="h2" style={{ marginTop: space(6), marginBottom: space(2) }}>Новый протокол</T>
       <T variant="caption" tone="muted">Структура полей соответствует шаблону клиники</T>
@@ -239,6 +284,13 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     alignItems: "center",
     justifyContent: "center",
+  },
+  summary: {
+    marginTop: space(5),
+    paddingVertical: space(4),
+    borderTopWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: colors.line,
   },
   template: {
     flexDirection: "row",

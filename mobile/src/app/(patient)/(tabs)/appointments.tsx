@@ -171,13 +171,30 @@ export default function AppointmentsScreen() {
                         />
                       </>
                     ) : (
-                      <Button
-                        title="Документы по приёму"
-                        variant="secondary"
-                        compact
-                        onPress={() => router.push("/(patient)/(tabs)/records")}
-                        style={{ flex: 1 }}
-                      />
+                      <>
+                        <Button
+                          title="Записаться снова"
+                          compact
+                          onPress={() =>
+                            router.push({
+                              pathname: "/(patient)/booking",
+                              params: {
+                                branchId: String(item.branch_id),
+                                serviceId: item.service_ids[0] ? String(item.service_ids[0]) : "",
+                                masterId: String(item.master_id),
+                              },
+                            })
+                          }
+                          style={{ flex: 1 }}
+                        />
+                        <Button
+                          title="Документы"
+                          variant="secondary"
+                          compact
+                          onPress={() => router.push("/(patient)/(tabs)/records")}
+                          style={{ flex: 1 }}
+                        />
+                      </>
                     )}
                   </Row>
                 </View>
