@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import { Linking, Pressable as RNPressable } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ChevronDown, ChevronLeft, ChevronUp, FilePlus2, Stethoscope } from "lucide-react-native";
 import { usePatientCard, useTemplates } from "@/lib/hooks";
@@ -95,10 +96,13 @@ export default function DoctorPatientCard() {
           <T variant="small" tone="muted">ИИН</T>
           <T variant="small">{patient.iin || "—"}</T>
         </Row>
-        <Row justify="space-between" style={{ paddingVertical: space(1) }}>
+        <RNPressable
+          onPress={() => Linking.openURL(`tel:${patient.phone.replace(/[^\d+]/g, "")}`)}
+          style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: space(1) }}
+        >
           <T variant="small" tone="muted">Телефон</T>
-          <T variant="small">{patient.phone}</T>
-        </Row>
+          <T variant="small" tone="primary">{patient.phone}</T>
+        </RNPressable>
         <Row justify="space-between" style={{ paddingVertical: space(1) }}>
           <T variant="small" tone="muted">Адрес</T>
           <T variant="small" style={{ maxWidth: "62%", textAlign: "right" }}>{patient.address || "—"}</T>

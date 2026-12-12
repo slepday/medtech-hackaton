@@ -6,6 +6,7 @@ import { useSession } from "@/lib/session";
 import { useBonuses, useClinics, useMyAppointments, useServices } from "@/lib/hooks";
 import { dayLabel, money, todayISO } from "@/lib/format";
 import { Badge, Button, EmptyState, IconButton, LoadingView, Notice, Row, Screen, SectionHeader, T } from "@/components/ui";
+import { preparationFor } from "@/lib/preparation";
 import { colors, radius, space } from "@/theme";
 
 export default function PatientHome() {
@@ -35,6 +36,7 @@ export default function PatientHome() {
     [appointments, nowHM],
   );
   const next = upcoming[0] || null;
+  const prep = next ? preparationFor(next.service_names) : null;
 
   const refreshing = clinicsQuery.isRefetching || appointmentsQuery.isRefetching;
 
@@ -106,6 +108,14 @@ export default function PatientHome() {
               Открыть запись
             </T>
           </Row>
+          {prep ? (
+            <View style={styles.prepInline}>
+              <T variant="caption" tone="primary">Подготовка · {prep.title}</T>
+              <T variant="caption" tone="muted" numberOfLines={2} style={{ marginTop: 2 }}>
+                • {prep.items[0]}
+              </T>
+            </View>
+          ) : null}
         </View>
       ) : !appointmentsQuery.isLoading ? (
         <View style={styles.emptyBlock}>
@@ -196,6 +206,12 @@ const styles = StyleSheet.create({
     padding: space(4),
   },
   emptyBlock: { borderTopWidth: 1, borderTopColor: colors.lineSoft, paddingTop: space(2) },
+  prepInline: {
+    marginTop: space(3),
+    paddingTop: space(3),
+    borderTopWidth: 1,
+    borderTopColor: colors.lineSoft,
+  },
   menuRow: {
     flexDirection: "row",
     alignItems: "center",

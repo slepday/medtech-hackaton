@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { ArrowRight, Check, ChevronLeft, Clock, Star } from "lucide-react-native";
+import { ArrowRight, Check, ChevronLeft, Clock, Search, Star } from "lucide-react-native";
 import { useSession } from "@/lib/session";
 import { useClinics, useCreateAppointment, useServices, useSlots, useStaff } from "@/lib/hooks";
 import { dayLabel, durationLabel, formatDate, money, weekday } from "@/lib/format";
@@ -26,6 +26,7 @@ export default function BookingScreen() {
   const [doctorId, setDoctorId] = useState<number | null>(initialDoctor);
   const [date, setDate] = useState<string | undefined>();
   const [slot, setSlot] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
 
   const clinicsQuery = useClinics();
   const servicesQuery = useServices(branchId);
@@ -52,10 +53,15 @@ export default function BookingScreen() {
     setDate(undefined);
   }, [doctorId, serviceId]);
 
-  const grouped = useMemo(
-    () => categories.map((cat) => ({ cat, items: services.filter((s) => s.cat_id === cat.id) })).filter((g) => g.items.length),
-    [categories, services],
-  );
+  const grouped = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return categories
+      .map((cat) => ({
+        cat,
+        items: services.filter((s) => s.cat_id === cat.id && (!q || s.name.toLowerCase().includes(q))),
+      }))
+      .filter((g) => g.items.length);
+  }, [categories, services, search]);
 
   const canNext = step === 1 ? Boolean(serviceId) : step === 2 ? Boolean(doctorId && slot && selectedDate) : true;
 
@@ -108,6 +114,17 @@ export default function BookingScreen() {
         {step === 1 ? (
           <>
             <T variant="h1">Выберите услугу</T>
+            <View style={styles.searchWrap}>
+              <Search size={18} color={colors.muted} strokeWidth={1.8} />
+              <TextInput
+                style={styles.searchInput}
+                placeholder="Поиск услуги"
+                placeholderTextColor={colors.faint}
+                value={search}
+                onChangeText={setSearch}
+                autoCapitalize="none"
+              />
+            </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.clinicTabs}>
               {clinics.map((clinic) => {
                 const selected = clinic.id === branchId;
@@ -348,6 +365,18 @@ const styles = StyleSheet.create({
   },
   progress: { flexDirection: "row", gap: space(1.5), paddingHorizontal: space(5) },
   progressBar: { flex: 1, height: 3, borderRadius: 2, backgroundColor: colors.line },
+  searchWrap: {
+    marginTop: space(4),
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space(2),
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: colors.line,
+    borderRadius: radius.sm,
+    paddingHorizontal: space(4),
+  },
+  searchInput: { flex: 1, fontFamily: font.medium, fontSize: 15, color: colors.ink, paddingVertical: space(2) },
   clinicTabs: { gap: space(6), paddingVertical: space(4) },
   clinicTab: { paddingBottom: space(2), alignItems: "center" },
   clinicUnderline: { height: 2, width: "100%", backgroundColor: "transparent", marginTop: space(2) },

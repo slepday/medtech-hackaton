@@ -478,9 +478,11 @@ const styles = StyleSheet.create({
   cardPadded: { padding: space(4) },
   divider: { height: 1, backgroundColor: colors.line, marginVertical: space(3) },
   sectionHeader: {
-    marginTop: space(7),
-    marginBottom: space(3),
+    marginTop: space(6),
+    paddingTop: space(4),
     paddingBottom: space(2),
+    borderTopWidth: 1,
+    borderTopColor: colors.line,
     borderBottomWidth: 1,
     borderBottomColor: colors.line,
   },

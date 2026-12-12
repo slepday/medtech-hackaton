@@ -15,8 +15,8 @@ export const colors = {
   bg: "#FFFFFF",
   surface: "#FFFFFF",
   surfaceWarm: "#F7F7F7",
-  line: "#E6E6E6",
-  lineSoft: "#F1F1F1",
+  line: "#DCDCDC",
+  lineSoft: "#EAEAEA",
 
   primary: "#C6007F",
   primaryPressed: "#A8006C",

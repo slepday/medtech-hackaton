@@ -4,9 +4,9 @@ import { useRouter } from "expo-router";
 import { Coffee, Menu } from "lucide-react-native";
 import { useSession } from "@/lib/session";
 import { useClinics, useDoctorSchedule } from "@/lib/hooks";
-import { dateStrip, dayLabel, money } from "@/lib/format";
+import { dateStrip, dayLabel, money, todayISO } from "@/lib/format";
 import { AppointmentCard } from "@/components/AppointmentCard";
-import { Badge, Card, EmptyState, ErrorView, IconButton, LoadingView, Notice, Row, Screen, T } from "@/components/ui";
+import { Badge, Button, Card, Chip, EmptyState, ErrorView, IconButton, LoadingView, Notice, Row, Screen, T } from "@/components/ui";
 import { colors, radius, space } from "@/theme";
 
 export default function DoctorSchedule() {
@@ -15,6 +15,7 @@ export default function DoctorSchedule() {
   const activeBranchId = useSession((s) => s.activeBranchId);
   const setActiveBranch = useSession((s) => s.setActiveBranch);
   const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [filter, setFilter] = useState<"all" | "pending" | "done">("all");
 
   const clinicsQuery = useClinics();
   const query = useDoctorSchedule(activeBranchId, date);
@@ -22,6 +23,13 @@ export default function DoctorSchedule() {
   const appointments = query.data?.appointments || [];
   const days = dateStrip(14);
   const total = appointments.reduce((sum, a) => sum + (a.total_cost || 0), 0);
+  const pending = appointments.filter((a) => ["pending", "confirmed", "prepaid"].includes(a.status));
+  const done = appointments.filter((a) => ["visited", "no_show"].includes(a.status));
+  const visible = filter === "pending" ? pending : filter === "done" ? done : appointments;
+  const nowHM = new Date().toTimeString().slice(0, 5);
+  const next = pending
+    .filter((a) => a.day > todayISO() || (a.day === todayISO() && a.time_to >= nowHM))
+    .sort((a, b) => a.time_from.localeCompare(b.time_from))[0];
 
   return (
     <Screen
@@ -88,16 +96,39 @@ export default function DoctorSchedule() {
         </View>
       </Row>
 
-      <Row justify="space-between" style={{ marginTop: space(6), marginBottom: space(3) }}>
+      <View style={{ height: 1, backgroundColor: colors.line, marginTop: space(6) }} />
+      <Row justify="space-between" style={{ marginTop: space(4), marginBottom: space(2) }}>
         <T variant="h2">Приёмы</T>
         <T variant="caption" tone="muted">{dayLabel(date)}</T>
       </Row>
+
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space(2), paddingBottom: space(3) }}>
+        <Chip label={`Все · ${appointments.length}`} selected={filter === "all"} onPress={() => setFilter("all")} />
+        <Chip label={`Ожидают · ${pending.length}`} selected={filter === "pending"} onPress={() => setFilter("pending")} />
+        <Chip label={`Завершены · ${done.length}`} selected={filter === "done"} onPress={() => setFilter("done")} />
+      </ScrollView>
+
+      {next ? (
+        <Button
+          title={`Следующий: ${next.time_from} · ${next.patient_name || "пациент"}`}
+          icon={undefined}
+          variant="secondary"
+          compact
+          onPress={() =>
+            router.push({
+              pathname: "/doctor/patient/[id]",
+              params: { id: String(next.patient_id), appointmentId: String(next.id) },
+            })
+          }
+          style={{ marginBottom: space(3) }}
+        />
+      ) : null}
 
       <View>
         {query.isLoading ? <LoadingView label="Загружаем расписание" /> : null}
         {query.isError ? <ErrorView message={(query.error as Error).message} onRetry={() => void query.refetch()} /> : null}
 
-        {appointments.map((item) => (
+        {visible.map((item) => (
           <AppointmentCard
             key={item.id}
             appointment={item}
@@ -111,14 +142,14 @@ export default function DoctorSchedule() {
           />
         ))}
 
-        {!query.isLoading && appointments.length === 0 ? (
+        {!query.isLoading && visible.length === 0 ? (
           <Card>
-            <EmptyState icon={Coffee} title="На этот день записей нет" description="Выберите другую дату в календаре." />
+            <EmptyState icon={Coffee} title="Записей нет" description="Выберите другую дату или фильтр." />
           </Card>
         ) : null}
       </View>
 
-      {appointments.length ? (
+      {visible.length ? (
         <View style={{ marginTop: space(4) }}>
           <Notice text="Нажмите на приём, чтобы открыть карточку пациента и заполнить протокол." tone="sky" />
         </View>
