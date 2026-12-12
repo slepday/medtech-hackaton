@@ -49,25 +49,33 @@ export default function LoginScreen() {
   const [serverValue, setServerValue] = useState("");
   const [serverError, setServerError] = useState<string | null>(null);
   const [serverSaving, setServerSaving] = useState(false);
-  const [serverOk, setServerOk] = useState<boolean | null>(null);
+  const [serverState, setServerState] = useState<"checking" | "ok" | "down">("checking");
   const [serverPing, setServerPing] = useState(0);
 
   useEffect(() => {
     let alive = true;
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    fetch(`${getApiBaseUrl()}/health`, { signal: controller.signal })
-      .then((res) => {
-        if (alive) setServerOk(res.ok);
-      })
-      .catch(() => {
-        if (alive) setServerOk(false);
-      })
-      .finally(() => clearTimeout(timer));
+    setServerState("checking");
+    (async () => {
+      for (let attempt = 0; attempt < 4; attempt += 1) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 9000);
+          const res = await fetch(`${getApiBaseUrl()}/health`, { signal: controller.signal });
+          clearTimeout(timer);
+          if (res.ok) {
+            if (alive) setServerState("ok");
+            return;
+          }
+        } catch {
+          /* холодный старт Render — пробуем ещё */
+        }
+        if (!alive) return;
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+      }
+      if (alive) setServerState("down");
+    })();
     return () => {
       alive = false;
-      controller.abort();
-      clearTimeout(timer);
     };
   }, [serverPing]);
 
@@ -104,6 +112,7 @@ export default function LoginScreen() {
 
   async function submit() {
     setError(null);
+    setServerState("checking");
     if (phone.replace(/\D/g, "").length < 11) {
       setError("Введите номер полностью");
       return;
@@ -122,7 +131,12 @@ export default function LoginScreen() {
       }
       router.replace(role === "doctor" ? "/doctor" : "/");
     } catch (e: any) {
-      setError(e.message || "Не удалось войти");
+      if (e?.code === "network" || e?.code === "timeout") {
+        setError("Сервер просыпается. Подождите 30 секунд и нажмите «Войти» ещё раз.");
+        setServerState("down");
+      } else {
+        setError(e.message || "Не удалось войти");
+      }
     }
   }
 
@@ -155,7 +169,13 @@ export default function LoginScreen() {
               }}
             />
 
-            {serverOk === false ? (
+            {serverState === "checking" ? (
+              <View style={{ marginBottom: space(3) }}>
+                <T variant="caption" tone="muted">Подключаемся к серверу…</T>
+              </View>
+            ) : null}
+
+            {serverState === "down" ? (
               <View style={{ marginBottom: space(4) }}>
                 <Notice text={`Сервер недоступен: ${getApiBaseUrl().replace(/^https?:\/\//, "")}`} tone="danger" />
                 <Pressable onPress={openServer} style={{ marginTop: space(2) }}>
