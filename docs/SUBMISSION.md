@@ -23,6 +23,7 @@ MyDoc — единое мобильное приложение для пацие
 
 ## 4. Ссылки
 
+- **BFF (публичный):** https://mydoc-bff.onrender.com/health
 - **GitHub:** https://github.com/slepday/medtech-hackaton
 - **Презентация:** `docs/MyDoc-pitch.pptx`
 - **Android (Expo Go):** ссылка `exp://…` из `npm run mobile:tunnel`
