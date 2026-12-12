@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install mobile deps
+        run: npm ci --prefix mobile
+
+      - name: Typecheck mobile
+        run: npm --prefix mobile run typecheck
+
+      - name: Check server syntax
+        run: |
+          for file in server/src/*.mjs; do node --check "$file"; done
+
+      - name: Install server deps
+        run: npm ci --prefix server
+
+      - name: Smoke test in demo mode
+        run: |
+          npm --prefix server start > server.log 2>&1 &
+          sleep 5
+          node scripts/smoke.mjs

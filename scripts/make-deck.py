@@ -255,18 +255,23 @@ label(s, "Материалы")
 text(s, 0.8, 1.2, 11, 0.9, "Ссылки и доступы", 40, INK, True)
 rows = [
     ("GitHub", "github.com/slepday/medtech-hackaton"),
-    ("Android", "Expo Go / APK из EAS Build"),
-    ("iOS", "Expo Go по ссылке exp://…"),
+    ("Android", "APK · QR-код справа"),
+    ("iOS", "Expo Go по ссылке из формы"),
     ("Пациент", "+7 777 788 8888 · n65E7759"),
     ("Врач", "+7 999 123 45 61 · demo1234"),
 ]
 y = 2.6
 for k, v in rows:
     text(s, 0.8, y, 2.2, 0.4, k, 12, MUTED)
-    text(s, 3.1, y - 0.04, 9.0, 0.4, v, 16, INK)
-    rule(s, 0.8, y + 0.45, 11.7, LINE)
+    text(s, 3.1, y - 0.04, 6.5, 0.4, v, 15, INK)
+    rule(s, 0.8, y + 0.45, 8.8, LINE)
     y += 0.72
-text(s, 0.8, 6.3, 11.7, 0.4, "Спасибо. Готовы показать живой сценарий.", 16, MAGENTA, True)
+s.shapes.add_picture(
+    os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "assets", "qr-apk.png"),
+    Inches(10.0), Inches(2.9), Inches(2.3), Inches(2.3),
+)
+text(s, 10.0, 5.3, 2.3, 0.3, "APK для Android", 10, MUTED, align=PP_ALIGN.CENTER)
+text(s, 0.8, 6.3, 8.6, 0.4, "Спасибо. Готовы показать живой сценарий.", 16, MAGENTA, True)
 footer(s, 8)
 notes(s, "Ссылки и доступы — в итоговой форме. Спасибо за внимание.")
 
