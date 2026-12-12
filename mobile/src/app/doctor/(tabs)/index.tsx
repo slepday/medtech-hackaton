@@ -20,7 +20,7 @@ export default function DoctorSchedule() {
   const clinicsQuery = useClinics();
   const query = useDoctorSchedule(activeBranchId, date);
   const clinics = clinicsQuery.data?.clinics || [];
-  const appointments = query.data?.appointments || [];
+  const appointments = [...(query.data?.appointments || [])].sort((a, b) => a.time_from.localeCompare(b.time_from));
   const days = dateStrip(14);
   const total = appointments.reduce((sum, a) => sum + (a.total_cost || 0), 0);
   const pending = appointments.filter((a) => ["pending", "confirmed", "prepaid"].includes(a.status));
