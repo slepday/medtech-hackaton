@@ -124,6 +124,9 @@ npx eas-cli@latest build -p android --profile preview
 
 ### Публичный BFF
 
+Текущий адрес: **https://mydoc-bff.onrender.com** (Render Blueprint, `render.yaml`).
+Проверка: `https://mydoc-bff.onrender.com/health`.
+
 Для проверки с телефона вне локальной сети нужен HTTPS-адрес BFF:
 
 - **Скрипт (быстро):**

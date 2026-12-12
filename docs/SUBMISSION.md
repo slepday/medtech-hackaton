@@ -28,8 +28,10 @@ MyDoc — единое мобильное приложение для пацие
 - **Презентация:** `docs/MyDoc-pitch.pptx`
 - **Android (Expo Go):** ссылка `exp://…` из `npm run mobile:tunnel`
 - **Android (APK):** сборка EAS —
-  https://expo.dev/accounts/pawsss/projects/mydoc/builds
-- **iOS (Expo Go):** та же `exp://…` ссылка, открывается на iPhone
+  https://expo.dev/accounts/pawsss/projects/mydoc/builds/32900157-1fc1-4ecd-8e67-d449c45bb2bf
+  (после сборки — кнопка Install / ссылка на .apk)
+- **iOS (Expo Go):** ссылка `exp://…` из `npm run mobile:tunnel` на компьютере
+  (перед отправкой формы сгенерировать заново и держать терминал открытым)
 
 Ссылку `exp://` нужно сгенерировать перед отправкой формы и держать туннель включённым
 до окончания модерации.
@@ -39,18 +41,19 @@ MyDoc — единое мобильное приложение для пацие
 ### Вариант А — Expo Go (быстро, для проверки на телефоне)
 
 1. Установить Expo Go (App Store / Google Play).
-2. На компьютере:
-   ```bash
-   npm run install:all
-   cd server && cp .env.example .env   # вписать MYDOC_TOKEN
-   npm run server
+2. Публичный сервер уже развёрнут: `https://mydoc-bff.onrender.com`.
+3. В `mobile/.env`:
    ```
-3. Во втором терминале:
+   EXPO_PUBLIC_API_URL=https://mydoc-bff.onrender.com
+   ```
+4. Запустить туннель:
    ```bash
-   powershell -ExecutionPolicy Bypass -File scripts/tunnel.ps1
    npm run mobile:tunnel
    ```
-4. Открыть ссылку `exp://…` на iPhone и Android.
+5. На iPhone открыть ссылку `exp://…` (или отсканировать QR), на Android — QR в Expo Go.
+
+Если Expo Go просит войти — выйти из аккаунта или войти как `pawsss`: аккаунт CLI и телефона
+должен совпадать.
 
 ### Вариант Б — APK
 
