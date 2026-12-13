@@ -14,8 +14,8 @@ Diagnostic, маджента `#C6007F`, белый фон, тонкие лини
 ## 0. Ссылки
 
 - **BFF:** https://mydoc-bff.onrender.com/health
-- **APK Android:** https://expo.dev/artifacts/eas/nkUltSIWRbnHP3jadNnT9ySUcuLa9nu0Z5F3dcVNQHw.apk
-- **iOS (Expo Go):** `exp://c-pawsss-67oi22-mxk9zanzvxbcuevj.on.expo.app`
+- **APK Android:** https://expo.dev/artifacts/eas/Quzg-zY0qDG7KgUSg_yrV6W3vxD_aAwYPD7WKrfu9y0.apk
+- **iOS (Expo Go):** `exp://c-pawsss-67oi22-mxlup2zm7tjsj7v7.on.expo.app`
 - **Соответствие ТЗ:** [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)
 
 ## 1. Что показать за 3 минуты

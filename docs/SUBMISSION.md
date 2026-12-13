@@ -1,5 +1,20 @@
 # Материалы для итоговой формы
 
+## Для формы (скопировать)
+
+- **Команда:** ________________
+- **Кейс:** MyDoc — единое мобильное приложение для пациентов и врачей.
+- **GitHub:** https://github.com/slepday/medtech-hackaton
+- **Android (APK):** https://expo.dev/artifacts/eas/Quzg-zY0qDG7KgUSg_yrV6W3vxD_aAwYPD7WKrfu9y0.apk
+- **iOS (Expo Go):** `exp://c-pawsss-67oi22-mxlup2zm7tjsj7v7.on.expo.app`
+- **Пациент:** +7 777 788 8888 / n65E7759
+- **Врач:** +7 999 123 45 61 / demo1234
+- **Сервер:** https://mydoc-bff.onrender.com/health
+
+**Инструкция для проверки (коротко):** установить APK на Android; на iPhone открыть ссылку
+`exp://…` в Expo Go (если просит аккаунт — выйти из него). Войти пациентом, затем врачом.
+Если сервер спал — первый вход до 30–60 секунд.
+
 ## 1. Название команды
 
 `________________`
@@ -27,11 +42,11 @@ MyDoc — единое мобильное приложение для пацие
 - **GitHub:** https://github.com/slepday/medtech-hackaton
 - **Презентация:** `docs/MyDoc-pitch.pptx`
 - **Android (Expo Go):** ссылка `exp://…` из `npm run mobile:tunnel`
-- **Android (APK):** https://expo.dev/artifacts/eas/nkUltSIWRbnHP3jadNnT9ySUcuLa9nu0Z5F3dcVNQHw.apk
-  (сборка: https://expo.dev/accounts/pawsss/projects/mydoc/builds/8bce0acc-334a-4a49-a119-fd7026e01758)
+- **Android (APK):** https://expo.dev/artifacts/eas/Quzg-zY0qDG7KgUSg_yrV6W3vxD_aAwYPD7WKrfu9y0.apk
+  (сборка: https://expo.dev/accounts/pawsss/projects/mydoc/builds/430f6d48-edbb-4b24-b2b0-afe8d74771e4)
 - **iOS (Expo Go):**
-  `exp://c-pawsss-67oi22-mxk9zanzvxbcuevj.on.expo.app`
-  (или `https://c-pawsss-67oi22-mxk9zanzvxbcuevj.on.expo.app`)
+  `exp://c-pawsss-67oi22-mxlup2zm7tjsj7v7.on.expo.app`
+  (или `https://c-pawsss-67oi22-mxlup2zm7tjsj7v7.on.expo.app`)
   Туннель запущен на компьютере; окно `run-tunnel.cmd` должно оставаться открытым.
 
 Ссылку `exp://` нужно сгенерировать перед отправкой формы и держать туннель включённым
