@@ -5,6 +5,7 @@
 - **Команда:** ________________
 - **Кейс:** MyDoc — единое мобильное приложение для пациентов и врачей.
 - **GitHub:** https://github.com/slepday/medtech-hackaton
+- **Презентация:** https://github.com/slepday/medtech-hackaton/raw/main/docs/MyDoc-pitch.pptx
 - **Android (APK):** https://expo.dev/artifacts/eas/Quzg-zY0qDG7KgUSg_yrV6W3vxD_aAwYPD7WKrfu9y0.apk
 - **iOS (Expo Go):** `exp://c-pawsss-67oi22-mxlup2zm7tjsj7v7.on.expo.app`
 - **Пациент:** +7 777 788 8888 / n65E7759

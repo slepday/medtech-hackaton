@@ -17,6 +17,8 @@ Diagnostic, маджента `#C6007F`, белый фон, тонкие лини
 - **APK Android:** https://expo.dev/artifacts/eas/Quzg-zY0qDG7KgUSg_yrV6W3vxD_aAwYPD7WKrfu9y0.apk
 - **iOS (Expo Go):** `exp://c-pawsss-67oi22-mxlup2zm7tjsj7v7.on.expo.app`
 - **Соответствие ТЗ:** [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)
+- **Архитектура:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
+- **Презентация:** https://github.com/slepday/medtech-hackaton/raw/main/docs/MyDoc-pitch.pptx
 
 ## 1. Что показать за 3 минуты
 
