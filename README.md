@@ -16,7 +16,7 @@ Diagnostic, маджента `#C6007F`, белый фон, тонкие лини
 - **BFF:** https://mydoc-bff.onrender.com/health
 - **Веб-версия (быстрый просмотр):** https://mydoc-bff.onrender.com/ — то же приложение в браузере, без установки
 - **APK Android:** https://expo.dev/artifacts/eas/Quzg-zY0qDG7KgUSg_yrV6W3vxD_aAwYPD7WKrfu9y0.apk
-- **iOS (Expo Go):** `exp://c-pawsss-67oi22-mxlwqs8qcu4p3e6h.on.expo.app`
+- **iOS (Expo Go):** `exp://c-pawsss-67oi22-mxm5x6mz26ggr6z6.on.expo.app`
 - **Соответствие ТЗ:** [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)
 - **Архитектура:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - **Презентация:** https://github.com/slepday/medtech-hackaton/raw/main/docs/MyDoc-pitch.pptx
