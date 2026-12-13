@@ -78,6 +78,7 @@
 
 - BFF: Render, Docker, `render.yaml`, `MYDOC_TOKEN` в переменных окружения.
 - Мобильное приложение: Expo Go и APK (EAS Build).
+- Веб-версия: `expo export --platform web` → `server/web`, раздаётся тем же BFF на `/`.
 - Ссылки и инструкции: `docs/DEPLOY.md`, `docs/SUBMISSION.md`.
 
 ## 9. Ограничения
