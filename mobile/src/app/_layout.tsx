@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { View } from "react-native";
 import { Stack } from "expo-router";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider } from "@tanstack/react-query";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { StatusBar } from "expo-status-bar";
@@ -14,13 +14,8 @@ import {
   useFonts,
 } from "@expo-google-fonts/manrope";
 import { useSession } from "@/lib/session";
+import { queryClient } from "@/lib/query";
 import { colors } from "@/theme";
-
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: { retry: 1, staleTime: 20_000, refetchOnWindowFocus: false },
-  },
-});
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({

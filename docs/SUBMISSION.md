@@ -7,7 +7,7 @@
 - **GitHub:** https://github.com/slepday/medtech-hackaton
 - **Презентация:** https://github.com/slepday/medtech-hackaton/raw/main/docs/MyDoc-pitch.pptx
 - **Android (APK):** https://expo.dev/artifacts/eas/Quzg-zY0qDG7KgUSg_yrV6W3vxD_aAwYPD7WKrfu9y0.apk
-- **iOS (Expo Go):** `exp://c-pawsss-67oi22-mxlup2zm7tjsj7v7.on.expo.app`
+- **iOS (Expo Go):** `exp://c-pawsss-67oi22-mxlwqs8qcu4p3e6h.on.expo.app`
 - **Пациент:** +7 777 788 8888 / n65E7759
 - **Врач:** +7 999 123 45 61 / demo1234
 - **Сервер:** https://mydoc-bff.onrender.com/health
@@ -46,9 +46,13 @@ MyDoc — единое мобильное приложение для пацие
 - **Android (APK):** https://expo.dev/artifacts/eas/Quzg-zY0qDG7KgUSg_yrV6W3vxD_aAwYPD7WKrfu9y0.apk
   (сборка: https://expo.dev/accounts/pawsss/projects/mydoc/builds/430f6d48-edbb-4b24-b2b0-afe8d74771e4)
 - **iOS (Expo Go):**
-  `exp://c-pawsss-67oi22-mxlup2zm7tjsj7v7.on.expo.app`
-  (или `https://c-pawsss-67oi22-mxlup2zm7tjsj7v7.on.expo.app`)
+  `exp://c-pawsss-67oi22-mxlwqs8qcu4p3e6h.on.expo.app`
+  (или `https://c-pawsss-67oi22-mxlwqs8qcu4p3e6h.on.expo.app`)
   Туннель запущен на компьютере; окно `run-tunnel.cmd` должно оставаться открытым.
+
+> Внимание: адрес туннеля создаётся заново при каждом перезапуске `run-tunnel.cmd`.
+> После любого перезапуска ссылку нужно взять из QR в окне терминала и заменить в форме
+> и в этом файле. Пока окно открыто — ссылка стабильна.
 
 Ссылку `exp://` нужно сгенерировать перед отправкой формы и держать туннель включённым
 до окончания модерации.

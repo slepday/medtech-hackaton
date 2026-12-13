@@ -15,12 +15,15 @@ Diagnostic, маджента `#C6007F`, белый фон, тонкие лини
 
 - **BFF:** https://mydoc-bff.onrender.com/health
 - **APK Android:** https://expo.dev/artifacts/eas/Quzg-zY0qDG7KgUSg_yrV6W3vxD_aAwYPD7WKrfu9y0.apk
-- **iOS (Expo Go):** `exp://c-pawsss-67oi22-mxlup2zm7tjsj7v7.on.expo.app`
+- **iOS (Expo Go):** `exp://c-pawsss-67oi22-mxlwqs8qcu4p3e6h.on.expo.app`
 - **Соответствие ТЗ:** [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)
 - **Архитектура:** [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)
 - **Презентация:** https://github.com/slepday/medtech-hackaton/raw/main/docs/MyDoc-pitch.pptx
 
-## 0. Быстрая проверка (2 минуты)
+> Адрес iOS-туннеля меняется при каждом перезапуске `run-tunnel.cmd`. Актуальная ссылка —
+> в QR-коде в окне туннеля; её нужно держать открытой до конца модерации.
+
+## Быстрая проверка (2 минуты)
 
 1. **Android:** установить APK из ссылки выше (разрешить установку из неизвестного источника).
 2. **iOS:** открыть `exp://…` в Expo Go (если просит аккаунт — выйти из него).
@@ -29,6 +32,14 @@ Diagnostic, маджента `#C6007F`, белый фон, тонкие лини
 5. Войти врачом: `+7 999 123 45 61` / `demo1234` → расписание → карточка → протокол.
 
 Сервер: https://mydoc-bff.onrender.com/health (free-план просыпается до 60 секунд).
+
+## Скриншоты
+
+Снято на iPhone в Expo Go, реальные данные тестового контура.
+
+| Панель пациента | Расписание врача | Карточка пациента |
+|---|---|---|
+| ![Главная пациента](docs/assets/screen-home.jpg) | ![Расписание врача](docs/assets/screen-doctor.jpg) | ![Карточка пациента](docs/assets/screen-card.jpg) |
 
 ## 1. Что показать за 3 минуты
 

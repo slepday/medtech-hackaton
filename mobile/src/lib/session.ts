@@ -3,6 +3,7 @@ import * as SecureStore from "expo-secure-store";
 import { Platform } from "react-native";
 import { api, setApiToken } from "./api";
 import { loadApiBaseUrl } from "./server";
+import { queryClient } from "./query";
 import type { Role, User } from "./types";
 
 const STORAGE_KEY = "mydoc.session.v1";
@@ -92,6 +93,7 @@ export const useSession = create<SessionState>((set, get) => ({
         body: { phone, password, role },
       });
       setApiToken(res.token);
+      queryClient.clear();
       const activeBranchId = res.user.branchIds?.[0] ?? null;
       await writePersisted({ token: res.token, user: res.user, role: res.user.sessionRole, activeBranchId });
       set({ loading: false, token: res.token, user: res.user, role: res.user.sessionRole, activeBranchId });
@@ -121,6 +123,7 @@ export const useSession = create<SessionState>((set, get) => ({
         body: { phone, code, role },
       });
       setApiToken(res.token);
+      queryClient.clear();
       const activeBranchId = res.user.branchIds?.[0] ?? null;
       await writePersisted({ token: res.token, user: res.user, role: res.user.sessionRole, activeBranchId });
       set({ loading: false, token: res.token, user: res.user, role: res.user.sessionRole, activeBranchId });
@@ -134,6 +137,7 @@ export const useSession = create<SessionState>((set, get) => ({
     const current = get();
     if (!current.token) return;
     const res = await api<{ user: User }>("/api/auth/switch-role", { method: "POST", body: { role } });
+    queryClient.clear();
     await writePersisted({ token: current.token, user: res.user, role, activeBranchId: current.activeBranchId });
     set({ user: res.user, role });
   },
@@ -151,6 +155,7 @@ export const useSession = create<SessionState>((set, get) => ({
       /* ignore */
     }
     setApiToken(null);
+    queryClient.clear();
     await writePersisted(null);
     set({ token: null, user: null, role: null, activeBranchId: null });
   },
