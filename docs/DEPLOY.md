@@ -37,7 +37,24 @@
 Ссылка `exp://…` действует, пока запущен Metro и туннель. Её нужно указать в итоговой
 форме и не закрывать терминал до конца модерации.
 
-## 3. APK для Android
+## 3. Веб-версия (тот же интерфейс в браузере)
+
+Собирается из того же кода и раздаётся самим BFF:
+
+```powershell
+cd mobile
+npx expo export --platform web
+cd ..
+node scripts/patch-web.cjs          # ширина телефона в браузере
+Remove-Item server/web -Recurse -Force -ErrorAction SilentlyContinue
+Copy-Item mobile/dist server/web -Recurse
+```
+
+BFF раздаёт `server/web` на `/` (маршрут `/*` в `server/src/index.mjs`), Dockerfile
+копирует папку в образ. После деплоя приложение доступно по адресу сервиса:
+`https://mydoc-bff.onrender.com/`.
+
+## 4. APK для Android
 
 ```powershell
 cd mobile
@@ -49,7 +66,7 @@ npx eas-cli build -p android --profile preview
 После установки APK приложение берёт адрес BFF из `EXPO_PUBLIC_API_URL`, зашитого
 на момент сборки. Если адрес изменился — пересоберите.
 
-## 4. Временный адрес без Render (Serveo)
+## 5. Временный адрес без Render (Serveo)
 
 Если Render пока недоступен, можно поднять временный HTTPS-адрес через SSH:
 
@@ -75,9 +92,10 @@ powershell -ExecutionPolicy Bypass -File scripts/tunnel.ps1
 Скрипт поднимает `cloudflared` и прописывает адрес в `mobile/.env`. В некоторых сетях
 DNS для `*.trycloudflare.com` не резолвится — тогда используйте Render.
 
-## 5. Чек-лист перед формой
+## 6. Чек-лист перед формой
 
 - [ ] `/health` публичного BFF отвечает `ok`
+- [ ] веб-версия на `/` открывается и логинит
 - [ ] вход пациента работает с телефона по мобильной сети (не Wi-Fi)
 - [ ] вход врача работает
 - [ ] запись создаётся и видна в «Мои записи»

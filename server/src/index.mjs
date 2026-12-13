@@ -1,5 +1,8 @@
 import Fastify from "fastify";
 import cors from "@fastify/cors";
+import { createReadStream, existsSync, statSync } from "node:fs";
+import { dirname, extname, join, normalize } from "node:path";
+import { fileURLToPath } from "node:url";
 import { config, isDemoMode } from "./config.mjs";
 import { MyDocError, clearCache } from "./mydoc.mjs";
 import * as store from "./db.mjs";
@@ -389,6 +392,49 @@ app.post("/api/doctor/protocols", async (request) => {
 app.post("/api/admin/clear-cache", async () => {
   clearCache();
   return { ok: true };
+});
+
+// --- веб-сборка того же приложения: удобно открыть с любого устройства без установки ---
+const WEB_ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "web");
+const MIME = {
+  ".html": "text/html; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".svg": "image/svg+xml",
+  ".ico": "image/x-icon",
+  ".ttf": "font/ttf",
+  ".woff": "font/woff",
+  ".woff2": "font/woff2",
+  ".map": "application/json; charset=utf-8",
+};
+
+app.get("/*", async (request, reply) => {
+  const pathname = decodeURIComponent(String(request.raw.url || "/").split("?")[0]);
+  const indexFile = join(WEB_ROOT, "index.html");
+
+  if (pathname.startsWith("/api/") || pathname === "/health") {
+    return reply.status(404).send({ error: { message: "Не найдено", code: "not_found" } });
+  }
+  if (!existsSync(indexFile)) {
+    return reply.status(404).send({ error: { message: "Веб-сборка не найдена", code: "no_web_build" } });
+  }
+
+  const relative = normalize(pathname).replace(/^[\\/]+/, "");
+  let file = join(WEB_ROOT, relative);
+  if (!file.startsWith(WEB_ROOT) || relative === "" || !existsSync(file) || statSync(file).isDirectory()) {
+    file = indexFile;
+  }
+
+  reply.header("content-type", MIME[extname(file).toLowerCase()] || "application/octet-stream");
+  reply.header(
+    "cache-control",
+    file === indexFile ? "no-store" : "public, max-age=604800, immutable",
+  );
+  return reply.send(createReadStream(file));
 });
 
 app.listen({ port: config.port, host: config.host }).then(() => {

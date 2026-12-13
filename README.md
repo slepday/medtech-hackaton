@@ -14,6 +14,7 @@ Diagnostic, маджента `#C6007F`, белый фон, тонкие лини
 ## 0. Ссылки
 
 - **BFF:** https://mydoc-bff.onrender.com/health
+- **Веб-версия (быстрый просмотр):** https://mydoc-bff.onrender.com/ — то же приложение в браузере, без установки
 - **APK Android:** https://expo.dev/artifacts/eas/Quzg-zY0qDG7KgUSg_yrV6W3vxD_aAwYPD7WKrfu9y0.apk
 - **iOS (Expo Go):** `exp://c-pawsss-67oi22-mxlwqs8qcu4p3e6h.on.expo.app`
 - **Соответствие ТЗ:** [`docs/COMPLIANCE.md`](docs/COMPLIANCE.md)
@@ -25,6 +26,8 @@ Diagnostic, маджента `#C6007F`, белый фон, тонкие лини
 
 ## Быстрая проверка (2 минуты)
 
+0. **Браузер:** открыть https://mydoc-bff.onrender.com/ — тот же интерфейс без установки
+   (удобно для первого просмотра; скрин в окне телефона).
 1. **Android:** установить APK из ссылки выше (разрешить установку из неизвестного источника).
 2. **iOS:** открыть `exp://…` в Expo Go (если просит аккаунт — выйти из него).
 3. Войти пациентом: `+7 777 788 8888` / `n65E7759`.

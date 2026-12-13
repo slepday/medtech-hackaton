@@ -89,7 +89,7 @@ text(s, 0.8, 4.3, 8.8, 1.2,
      ["Запись, протоколы и документы из действующей МИС MyDoc",
       "две клиники в одном приложении · iOS и Android"], 16, MUTED)
 text(s, 0.8, 6.1, 8, 0.4, "MedTech Hackathon 2026 · команда ____________", 13, MUTED)
-text(s, 0.8, 6.5, 8, 0.4, "11 декабря 2026", 13, MUTED)
+text(s, 0.8, 6.5, 8, 0.4, "13 декабря 2026", 13, MUTED)
 notes(s, "Здравствуйте. MyDoc Mobile — одно приложение для пациентов и врачей, "
          "которое работает с действующей МИС клиники, а не с макетом.")
 
@@ -288,22 +288,23 @@ text(s, 0.8, 1.2, 11, 0.9, "Ссылки и доступы", 40, INK, True)
 rows = [
     ("GitHub", "github.com/slepday/medtech-hackaton"),
     ("Android", "APK · QR-код справа"),
+    ("Web", "mydoc-bff.onrender.com"),
     ("iOS", "Expo Go по ссылке из формы"),
     ("Пациент", "+7 777 788 8888 · n65E7759"),
     ("Врач", "+7 999 123 45 61 · demo1234"),
 ]
-y = 2.6
+y = 2.55
 for k, v in rows:
     text(s, 0.8, y, 2.2, 0.4, k, 12, MUTED)
     text(s, 3.1, y - 0.04, 6.5, 0.4, v, 15, INK)
-    rule(s, 0.8, y + 0.45, 8.8, LINE)
-    y += 0.72
+    rule(s, 0.8, y + 0.42, 8.8, LINE)
+    y += 0.66
 s.shapes.add_picture(
     os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "assets", "qr-apk.png"),
     Inches(10.0), Inches(2.9), Inches(2.3), Inches(2.3),
 )
 text(s, 10.0, 5.3, 2.3, 0.3, "APK для Android", 10, MUTED, align=PP_ALIGN.CENTER)
-text(s, 0.8, 6.3, 8.6, 0.4, "Спасибо. Готовы показать живой сценарий.", 16, MAGENTA, True)
+text(s, 0.8, 6.45, 8.6, 0.4, "Спасибо. Готовы показать живой сценарий.", 16, MAGENTA, True)
 footer(s, 9)
 notes(s, "Ссылки и доступы — в итоговой форме. Спасибо за внимание.")
 
