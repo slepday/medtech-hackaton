@@ -11,7 +11,7 @@
 - **Пациент:** +7 777 788 8888 / n65E7759
 - **Врач:** +7 999 123 45 61 / demo1234
 - **Сервер:** https://mydoc-bff.onrender.com/health
-- **Веб-версия (без установки):** https://mydoc-bff.onrender.com/
+- **Демо в браузере (без установки):** https://c-pawsss-67oi22-mxm5x6mz26ggr6z6.on.expo.app
 
 **Инструкция для проверки (коротко):** быстрее всего открыть веб-версию в браузере телефона;
 полная проверка — установить APK на Android; на iPhone открыть ссылку
@@ -42,10 +42,10 @@ MyDoc — единое мобильное приложение для пацие
 ## 4. Ссылки
 
 - **BFF (публичный):** https://mydoc-bff.onrender.com/health
-- **Веб-версия (без установки):** https://mydoc-bff.onrender.com/
+- **Демо в браузере (без установки):** https://c-pawsss-67oi22-mxm5x6mz26ggr6z6.on.expo.app
 - **GitHub:** https://github.com/slepday/medtech-hackaton
 - **Презентация:** `docs/MyDoc-pitch.pptx`
-- **Android (Expo Go):** ссылка `exp://…` из `npm run mobile:tunnel`
+- **Expo Go (iOS и Android):** ссылка `exp://…` из `npm run mobile:tunnel`
 - **Android (APK):** https://expo.dev/artifacts/eas/Quzg-zY0qDG7KgUSg_yrV6W3vxD_aAwYPD7WKrfu9y0.apk
   (сборка: https://expo.dev/accounts/pawsss/projects/mydoc/builds/430f6d48-edbb-4b24-b2b0-afe8d74771e4)
 - **iOS (Expo Go):**

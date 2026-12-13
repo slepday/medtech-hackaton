@@ -93,7 +93,7 @@
 | Реализовано / ограничения | ✅ |
 | Android: APK | ✅ |
 | iOS: Expo Go по ссылке | ✅ |
-| Демо в браузере (бонус) | ✅ https://mydoc-bff.onrender.com/ |
+| Демо в браузере (бонус) | ✅ https://c-pawsss-67oi22-mxm5x6mz26ggr6z6.on.expo.app |
 
 ## Дополнительное задание кейса
 
