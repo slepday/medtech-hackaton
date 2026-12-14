@@ -40,25 +40,39 @@ export default function DoctorPatientCard() {
   const templates = templatesQuery.data?.templates || [];
 
   const lastProtocol = card.records.find((r) => r.type === "protocol" && r.payload);
-  const lastVisit = card.visits[0] || null;
-  const visitField = (keys: string[]) => {
-    for (const group of lastVisit?.groups || []) {
+  const fieldFromVisit = (visit: (typeof card.visits)[number], keys: string[]) => {
+    for (const group of visit.groups || []) {
       for (const field of group.fields) {
-        const label = field.label.toLowerCase();
-        if (keys.some((k) => label.includes(k))) return field.value;
+        const label = (field.label || "").toLowerCase();
+        const value = String(field.value || "").trim();
+        if (value && keys.some((k) => label.includes(k))) return value;
       }
     }
     return "";
   };
+  // ищем по всем приёмам из МИС: у последнего визита может не быть диагноза,
+  // а у предыдущего — быть (например, УЗИ после консультации)
+  const findVisitField = (keys: string[]) => {
+    for (const visit of card.visits) {
+      const value = fieldFromVisit(visit, keys);
+      if (value) return { value, date: visit.date };
+    }
+    return null;
+  };
+  const diagnosisFromVisit = findVisitField(["диагноз", "заключен"]);
+  const treatmentFromVisit = findVisitField(["лечен", "назнач", "рекоменд"]);
   const diagnosis =
     (lastProtocol?.payload?.diagnosis as string) ||
     (lastProtocol?.payload?.conclusion as string) ||
-    visitField(["диагноз", "заключен"]);
+    diagnosisFromVisit?.value ||
+    "";
   const prescriptions =
     (lastProtocol?.payload?.prescriptions as string) ||
     (lastProtocol?.payload?.recommendations as string) ||
-    visitField(["лечен", "назнач", "рекоменд"]);
-  const lastDate = lastProtocol?.date || lastVisit?.date;
+    treatmentFromVisit?.value ||
+    "";
+  const lastDate =
+    lastProtocol?.date || diagnosisFromVisit?.date || treatmentFromVisit?.date || card.visits[0]?.date;
 
   function openProtocol(templateId: string) {
     router.push({
